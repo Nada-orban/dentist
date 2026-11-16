@@ -35,11 +35,8 @@ function index() {
   useEffect(() => {
     const fetchAllDoctors = async () => {
       try {
-        const response = await axios.get(getDoctorsUrl, {
-          headers: {
-            Authorization: localStorage.getItem("Token1"),
-          },
-        });
+        // Public page: no login token is sent (an old token would make the server refuse the request).
+        const response = await axios.get(getDoctorsUrl);
 
         console.log("API Response:", response.data);
         setAllDoctors(response.data); // ✅ Correctly set the response data
@@ -91,9 +88,6 @@ function index() {
         {
           ...values,
           appointment_date: format(values.appointment_date, "yyyy-MM-dd"),
-        },
-        {
-          headers: { Authorization: localStorage.getItem("Token1") },
         },
       );
       console.log("Appointment booked successfully:", response.data);
