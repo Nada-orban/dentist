@@ -1,10 +1,13 @@
 import React from 'react'
 import Link from 'next/link'
-import { FaArrowRight, FaFacebookF, FaPlay } from 'react-icons/fa'
+import { FaFacebookF, FaPlay } from 'react-icons/fa'
+import { useT } from '../i18n'
+import ArrowIcon from './ArrowIcon'
 
 // Patient videos. To add one:
 //  - a file: put the .mp4 (and optional poster) in public/videos, add a { kind: 'file', ... } line
 //  - a Facebook reel/video: add a { kind: 'facebook', url: '<link>' } line (it must be public)
+// label: a key in i18n/en.js and i18n/ar.js
 type PatientVideo =
   | { kind: 'file'; src: string; poster?: string; label: string }
   | { kind: 'facebook'; url: string; label: string }
@@ -14,12 +17,12 @@ const videos: PatientVideo[] = [
     kind: 'file',
     src: '/videos/345926857_111083635306534_5529420903827255617_n.mp4',
     poster: '/videos/346106057_1277919939489108_402350355798767432_n.jpg',
-    label: 'Patient story',
+    label: 'stories.patientStory',
   },
   {
     kind: 'facebook',
     url: 'https://www.facebook.com/reel/252492680701376',
-    label: 'From our Facebook',
+    label: 'stories.fromFacebook',
   },
 ]
 
@@ -40,34 +43,34 @@ function Label({ children, icon }: { children: React.ReactNode; icon: React.Reac
 }
 
 function Feedback() {
+  const { t } = useT()
   return (
     <section className="bg-cream py-20 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-[2rem] bg-main-color px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
           {/* soft gold glow decoration */}
-          <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-primary-color/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-primary-color/10 blur-3xl" />
+          <div className="pointer-events-none absolute -top-32 -end-32 h-96 w-96 rounded-full bg-primary-color/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-40 -start-24 h-96 w-96 rounded-full bg-primary-color/10 blur-3xl" />
 
           <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div>
               <p className="text-[11px] uppercase tracking-[0.3em] text-primary-color font-medium mb-4">
-                Patient Stories
+                {t('stories.eyebrow')}
               </p>
               <h2 className="text-4xl lg:text-5xl leading-tight mb-0 text-white">
-                Real People. <span className="serif-em">Real Smiles.</span>
+                {t('stories.titleA')}<span className="serif-em">{t('stories.titleB')}</span>
               </h2>
             </div>
             <div className="md:max-w-sm">
               <p className="text-white/70 leading-relaxed">
-                Hear from our patients in their own words, and see why they
-                trust us with their smiles.
+                {t('stories.text')}
               </p>
               <Link
                 href="/booking"
                 className="group inline-flex items-center gap-3 bg-primary-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"
               >
-                Book an Appointment
-                <FaArrowRight className="transition-transform group-hover:translate-x-1" />
+                {t('common.bookAppointment')}
+                <ArrowIcon />
               </Link>
             </div>
           </div>
@@ -88,7 +91,7 @@ function Feedback() {
                       Your browser does not support the video tag.
                     </video>
                   </div>
-                  <Label icon={<FaPlay />}>{v.label}</Label>
+                  <Label icon={<FaPlay />}>{t(v.label)}</Label>
                 </figure>
               ) : (
                 <figure key={v.url} className={card}>
@@ -102,7 +105,7 @@ function Feedback() {
                       scrolling="no"
                       allowFullScreen
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      title={v.label}
+                      title={t(v.label)}
                     />
                   </div>
                   <Label icon={<FaFacebookF />}>
@@ -112,7 +115,7 @@ function Feedback() {
                       rel="noopener noreferrer"
                       className="text-white/60 hover:text-white no-underline"
                     >
-                      {v.label}
+                      {t(v.label)}
                     </a>
                   </Label>
                 </figure>

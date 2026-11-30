@@ -2,14 +2,16 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
-import { FaArrowRight } from "react-icons/fa";
 import API_URL from "../pages/api/config";
 import DoctorPublicCard from "./DoctorPublicCard";
+import { useT } from "../i18n";
+import ArrowIcon from "./ArrowIcon";
 
 const getDoctorsUrl = `${API_URL}/api/doctors/`;
 
 // "Meet Our Doctors" section on the home page.
 function Doctors() {
+  const { t } = useT();
   const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
@@ -29,23 +31,26 @@ function Doctors() {
       <div className="container mx-auto">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow mb-3">Our Team</p>
+            <p className="eyebrow mb-3">{t("doctors.eyebrow")}</p>
             <h2 className="mb-0 text-4xl">
-              Meet Our <span className="serif-em">Doctors</span>
+              {t("doctors.titleA")}
+              <span className="serif-em">{t("doctors.titleB")}</span>
             </h2>
           </div>
           <Link
             href="/doctors"
             className="group inline-flex items-center gap-2 text-sm font-medium text-primary-color no-underline hover:text-dark-primary-color"
           >
-            View all doctors
-            <FaArrowRight size={11} className="transition-transform group-hover:translate-x-1" />
+            {t("doctors.viewAll")}
+            <ArrowIcon size={11} />
           </Link>
         </div>
 
         <div className="flex flex-wrap justify-center gap-6">
           {doctors.slice(0, 3).map((doctor) => (
-            <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"><DoctorPublicCard doctor={doctor} compact /></div>
+            <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
+              <DoctorPublicCard doctor={doctor} compact />
+            </div>
           ))}
         </div>
       </div>

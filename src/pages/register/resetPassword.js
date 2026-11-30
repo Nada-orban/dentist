@@ -1,23 +1,18 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
-import { FaArrowRight, FaCheck, FaExclamationTriangle } from "react-icons/fa";
+import { FaCheck, FaExclamationTriangle } from "react-icons/fa";
 import API_URL from "../api/config";
 import AuthLayout from "../../components/AuthLayout";
+import ArrowIcon from "../../components/ArrowIcon";
 import { PasswordField, apiErrorText } from "../../components/FormKit";
+import { useT } from "../../i18n";
 
 const resetUrl = `${API_URL}/api/register/reset-password/`;
-
-const validationSchema = Yup.object({
-  password: Yup.string().min(8, "At least 8 characters").required("Choose a new password"),
-  confirm_password: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords don't match")
-    .required("Repeat your new password"),
-});
 
 const Panel = ({ icon: Icon, tone, title, children }) => (
   <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
@@ -35,10 +30,23 @@ const Panel = ({ icon: Icon, tone, title, children }) => (
 
 function ResetPassword() {
   const router = useRouter();
+  const { t, isArabic } = useT();
   const { uid, token } = router.query;
   const [done, setDone] = useState(false);
   const [linkBroken, setLinkBroken] = useState(false);
   const [error, setError] = useState("");
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        password: Yup.string().min(8, t("auth.reset.errMin")).required(t("auth.reset.errReq")),
+        confirm_password: Yup.string()
+          .oneOf([Yup.ref("password")], t("auth.reset.errMatch"))
+          .required(t("auth.reset.errRepeat")),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isArabic]
+  );
 
   const handleSubmit = async (values, { setSubmitting, setErrors }) => {
     setError("");
@@ -52,49 +60,40 @@ function ResetPassword() {
       } else if (err.response?.status === 400 && data?.error) {
         setLinkBroken(true);
       } else {
-        setError(apiErrorText(err));
+        setError(apiErrorText(err, t("auth.serverDown")));
       }
       setSubmitting(false);
     }
   };
 
-  const askAgain = (
-    <Link
-      href="/register/forgotPassword"
-      className="inline-flex items-center gap-2 rounded-full bg-primary-color px-7 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
-    >
-      Get a new link <FaArrowRight size={11} />
-    </Link>
-  );
+  const gold =
+    "group inline-flex items-center gap-2 rounded-full bg-primary-color px-7 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color";
 
   let content;
   if (done) {
     content = (
-      <Panel icon={FaCheck} tone="good" title="Password changed">
-        <p className="mb-6 text-main-color/70">Your password has been updated. You can sign in with it now.</p>
-        <Link
-          href="/register/signIn"
-          className="inline-flex items-center gap-2 rounded-full bg-primary-color px-7 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
-        >
-          Sign in <FaArrowRight size={11} />
+      <Panel icon={FaCheck} tone="good" title={t("auth.reset.doneTitle")}>
+        <p className="mb-6 text-main-color/70">{t("auth.reset.doneText")}</p>
+        <Link href="/register/signIn" className={gold}>
+          {t("auth.reset.signIn")} <ArrowIcon size={11} />
         </Link>
       </Panel>
     );
   } else if (router.isReady && (!uid || !token || linkBroken)) {
     content = (
-      <Panel icon={FaExclamationTriangle} tone="bad" title="This link doesn't work">
-        <p className="mb-6 text-main-color/70">
-          The reset link is invalid or has expired. Reset links work for 1 hour and only once.
-        </p>
-        {askAgain}
+      <Panel icon={FaExclamationTriangle} tone="bad" title={t("auth.reset.brokenTitle")}>
+        <p className="mb-6 text-main-color/70">{t("auth.reset.brokenText")}</p>
+        <Link href="/register/forgotPassword" className={gold}>
+          {t("auth.reset.newLink")} <ArrowIcon size={11} />
+        </Link>
       </Panel>
     );
   } else {
     content = (
       <>
-        <p className="eyebrow mb-3">Password help</p>
-        <h1 className="mb-2 text-4xl text-main-color">Choose a new password</h1>
-        <p className="mb-8 text-main-color/60">Pick something you haven't used before.</p>
+        <p className="eyebrow mb-3">{t("auth.reset.eyebrow")}</p>
+        <h1 className="mb-2 text-4xl text-main-color">{t("auth.reset.title")}</h1>
+        <p className="mb-8 text-main-color/60">{t("auth.reset.text")}</p>
         <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
           <Formik
             initialValues={{ password: "", confirm_password: "" }}
@@ -105,21 +104,21 @@ function ResetPassword() {
               <Form noValidate className="space-y-5">
                 <PasswordField
                   name="password"
-                  label="New password"
+                  label={t("auth.reset.newPassword")}
                   autoComplete="new-password"
-                  hint="At least 8 characters. Avoid common or all-number passwords."
+                  hint={t("auth.reset.hint")}
                 />
-                <PasswordField name="confirm_password" label="Repeat new password" autoComplete="new-password" />
+                <PasswordField name="confirm_password" label={t("auth.reset.repeat")} autoComplete="new-password" />
                 {error && (
                   <p className="mb-0 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>
                 )}
                 <button
                   type="submit"
                   disabled={isSubmitting || !router.isReady}
-                  className="flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
+                  className="group flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
                 >
-                  {isSubmitting ? "Saving…" : "Change password"}
-                  {!isSubmitting && <FaArrowRight size={11} />}
+                  {isSubmitting ? t("auth.reset.busy") : t("auth.reset.button")}
+                  {!isSubmitting && <ArrowIcon size={11} />}
                 </button>
               </Form>
             )}
@@ -132,7 +131,7 @@ function ResetPassword() {
   return (
     <AuthLayout>
       <Head>
-        <title>Reset Password | Luxury Dental Clinic</title>
+        <title>{`${t("auth.reset.pageTitle")} | ${t("brand")}`}</title>
       </Head>
       {content}
     </AuthLayout>

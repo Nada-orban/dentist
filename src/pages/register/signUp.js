@@ -1,18 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
-import { FaArrowRight } from "react-icons/fa";
 import API_URL from "../api/config";
 import AuthLayout from "../../components/AuthLayout";
-import {
-  TextField,
-  PasswordField,
-  apiErrorText,
-} from "../../components/FormKit";
+import ArrowIcon from "../../components/ArrowIcon";
+import { TextField, PasswordField, apiErrorText } from "../../components/FormKit";
+import { useT } from "../../i18n";
 
 const signupUrl = `${API_URL}/api/register/signup/`;
 
@@ -25,28 +22,32 @@ const initialValues = {
   confirm_password: "",
 };
 
-const validationSchema = Yup.object({
-  first_name: Yup.string().trim().required("Enter your first name"),
-  last_name: Yup.string().trim().required("Enter your last name"),
-  username: Yup.string()
-    .trim()
-    .min(3, "At least 3 characters")
-    .matches(/^[\w.@+-]+$/, "Use letters, numbers and . @ + - _ only")
-    .required("Choose a username"),
-  email: Yup.string().email("Enter a valid email"),
-  password: Yup.string()
-    .min(8, "At least 8 characters")
-    .required("Choose a password"),
-  confirm_password: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords don't match")
-    .required("Repeat your password"),
-});
-
 const FIELD_NAMES = Object.keys(initialValues);
 
 function SignUp() {
   const router = useRouter();
+  const { t, isArabic } = useT();
   const [error, setError] = useState("");
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        first_name: Yup.string().trim().required(t("auth.signUp.errFirst")),
+        last_name: Yup.string().trim().required(t("auth.signUp.errLast")),
+        username: Yup.string()
+          .trim()
+          .min(3, t("auth.signUp.errUserMin"))
+          .matches(/^[\w.@+-]+$/, t("auth.signUp.errUserChars"))
+          .required(t("auth.signUp.errUserReq")),
+        email: Yup.string().email(t("auth.signUp.errEmail")),
+        password: Yup.string().min(8, t("auth.signUp.errPassMin")).required(t("auth.signUp.errPassReq")),
+        confirm_password: Yup.string()
+          .oneOf([Yup.ref("password")], t("auth.signUp.errMatch"))
+          .required(t("auth.signUp.errRepeat")),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isArabic]
+  );
 
   const handleSubmit = async (values, { setSubmitting, setErrors }) => {
     setError("");
@@ -65,22 +66,16 @@ function SignUp() {
       router.push("/");
     } catch (err) {
       const data = err.response?.data;
-      if (
-        err.response?.status === 400 &&
-        data &&
-        typeof data === "object" &&
-        !Array.isArray(data)
-      ) {
+      if (err.response?.status === 400 && data && typeof data === "object" && !Array.isArray(data)) {
         // Show server messages next to the right box (e.g. "username already exists").
         const fieldErrors = {};
         Object.entries(data).forEach(([key, val]) => {
-          if (FIELD_NAMES.includes(key))
-            fieldErrors[key] = Array.isArray(val) ? val.join(" ") : `${val}`;
+          if (FIELD_NAMES.includes(key)) fieldErrors[key] = Array.isArray(val) ? val.join(" ") : `${val}`;
         });
         if (Object.keys(fieldErrors).length) setErrors(fieldErrors);
-        else setError(apiErrorText(err));
+        else setError(apiErrorText(err, t("auth.serverDown")));
       } else {
-        setError(apiErrorText(err));
+        setError(apiErrorText(err, t("auth.serverDown")));
       }
       setSubmitting(false);
     }
@@ -89,33 +84,40 @@ function SignUp() {
   return (
     <AuthLayout wide>
       <Head>
-        <title>Create Account | Luxury Dental Clinic</title>
+        <title>{`${t("auth.signUp.pageTitle")} | ${t("brand")}`}</title>
       </Head>
-      <p className="eyebrow mb-2">Join us</p>
-      <h1 className="mb-1 text-3xl text-main-color sm:text-4xl">Create your account</h1>
-      <p className="mb-5 text-sm text-main-color/60">It only takes a minute.</p>
+      <p className="eyebrow mb-2">{t("auth.signUp.eyebrow")}</p>
+      <h1 className="mb-1 text-3xl text-main-color sm:text-4xl">{t("auth.signUp.title")}</h1>
+      <p className="mb-5 text-sm text-main-color/60">{t("auth.signUp.text")}</p>
 
       <div className="rounded-3xl bg-white p-6 shadow-sm">
-        <Formik
-          initialValues={initialValues}
-          validationSchema={validationSchema}
-          onSubmit={handleSubmit}
-        >
+        <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
           {({ isSubmitting }) => (
             <Form noValidate>
               <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-                <TextField name="first_name" label="First name" required autoComplete="given-name" />
-                <TextField name="last_name" label="Last name" required autoComplete="family-name" />
-                <TextField name="username" label="Username" required autoComplete="username" />
-                <TextField name="email" label="Email (optional)" type="email" autoComplete="email" />
+                <TextField name="first_name" label={t("auth.signUp.firstName")} required autoComplete="given-name" />
+                <TextField name="last_name" label={t("auth.signUp.lastName")} required autoComplete="family-name" />
+                <TextField name="username" label={t("auth.username")} required autoComplete="username" dir="ltr" />
+                <TextField
+                  name="email"
+                  label={t("auth.signUp.email")}
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                />
                 <PasswordField
                   name="password"
-                  label="Password"
+                  label={t("auth.password")}
                   required
                   autoComplete="new-password"
-                  placeholder="8+ characters"
+                  placeholder={t("auth.signUp.passwordHint")}
                 />
-                <PasswordField name="confirm_password" label="Repeat password" required autoComplete="new-password" />
+                <PasswordField
+                  name="confirm_password"
+                  label={t("auth.signUp.repeat")}
+                  required
+                  autoComplete="new-password"
+                />
               </div>
               {error && (
                 <p className="mb-0 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
@@ -125,10 +127,10 @@ function SignUp() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-5 flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
+                className="group mt-5 flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
               >
-                {isSubmitting ? "Creating account…" : "Create account"}
-                {!isSubmitting && <FaArrowRight size={11} />}
+                {isSubmitting ? t("auth.signUp.busy") : t("auth.signUp.button")}
+                {!isSubmitting && <ArrowIcon size={11} />}
               </button>
             </Form>
           )}
@@ -136,9 +138,9 @@ function SignUp() {
       </div>
 
       <p className="mb-0 mt-4 text-center text-sm text-main-color/70">
-        Already have an account?{" "}
+        {t("auth.signUp.haveAccount")}{" "}
         <Link href="/register/signIn" className="font-medium text-primary-color no-underline hover:underline">
-          Sign in
+          {t("auth.signUp.signIn")}
         </Link>
       </p>
     </AuthLayout>

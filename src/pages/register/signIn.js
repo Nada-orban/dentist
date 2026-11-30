@@ -1,25 +1,32 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
-import { FaArrowRight } from "react-icons/fa";
 import API_URL from "../api/config";
 import AuthLayout from "../../components/AuthLayout";
+import ArrowIcon from "../../components/ArrowIcon";
 import { TextField, PasswordField, apiErrorText } from "../../components/FormKit";
+import { useT } from "../../i18n";
 
 const signinUrl = `${API_URL}/api/register/signin/`;
 
-const validationSchema = Yup.object({
-  username: Yup.string().trim().required("Enter your username"),
-  password: Yup.string().required("Enter your password"),
-});
-
 function SignIn() {
   const router = useRouter();
+  const { t, isArabic } = useT();
   const [error, setError] = useState("");
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        username: Yup.string().trim().required(t("auth.signIn.errUsername")),
+        password: Yup.string().required(t("auth.signIn.errPassword")),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isArabic]
+  );
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setError("");
@@ -33,12 +40,12 @@ function SignIn() {
       localStorage.setItem("UserName", res.data.username);
       // Doctors and admins go to the dashboard, everyone else to the website.
       const staff = res.data.role === "admin" || res.data.role === "doctor";
-      router.push(staff ? "/dashboard" : "/");
+      // The staff dashboard is English only, so staff always land on its English address.
+      if (staff) router.push("/dashboard", undefined, { locale: "en" });
+      else router.push("/");
     } catch (err) {
       setError(
-        err.response?.status === 400
-          ? "Incorrect username or password. Please try again."
-          : apiErrorText(err)
+        err.response?.status === 400 ? t("auth.signIn.wrong") : apiErrorText(err, t("auth.serverDown"))
       );
       setSubmitting(false);
     }
@@ -47,24 +54,24 @@ function SignIn() {
   return (
     <AuthLayout>
       <Head>
-        <title>Sign In | Luxury Dental Clinic</title>
+        <title>{`${t("auth.signIn.pageTitle")} | ${t("brand")}`}</title>
       </Head>
-      <p className="eyebrow mb-3">Welcome back</p>
-      <h1 className="mb-2 text-4xl text-main-color">Sign in</h1>
-      <p className="mb-8 text-main-color/60">Enter your details to access your account.</p>
+      <p className="eyebrow mb-3">{t("auth.signIn.eyebrow")}</p>
+      <h1 className="mb-2 text-4xl text-main-color">{t("auth.signIn.title")}</h1>
+      <p className="mb-8 text-main-color/60">{t("auth.signIn.text")}</p>
 
       <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
         <Formik initialValues={{ username: "", password: "" }} validationSchema={validationSchema} onSubmit={handleSubmit}>
           {({ isSubmitting }) => (
             <Form noValidate className="space-y-5">
-              <TextField name="username" label="Username" autoComplete="username" autoFocus />
-              <PasswordField name="password" label="Password" autoComplete="current-password" />
-              <div className="-mt-3 text-right">
+              <TextField name="username" label={t("auth.username")} autoComplete="username" autoFocus dir="ltr" />
+              <PasswordField name="password" label={t("auth.password")} autoComplete="current-password" />
+              <div className="-mt-3 text-end">
                 <Link
                   href="/register/forgotPassword"
                   className="text-sm text-main-color/60 no-underline hover:text-primary-color"
                 >
-                  Forgot password?
+                  {t("auth.signIn.forgot")}
                 </Link>
               </div>
               {error && (
@@ -73,10 +80,10 @@ function SignIn() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
+                className="group flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60"
               >
-                {isSubmitting ? "Signing in…" : "Sign in"}
-                {!isSubmitting && <FaArrowRight size={11} />}
+                {isSubmitting ? t("auth.signIn.busy") : t("auth.signIn.button")}
+                {!isSubmitting && <ArrowIcon size={11} />}
               </button>
             </Form>
           )}
@@ -84,9 +91,9 @@ function SignIn() {
       </div>
 
       <p className="mt-6 text-center text-sm text-main-color/70">
-        Don't have an account?{" "}
+        {t("auth.signIn.noAccount")}{" "}
         <Link href="/register/signUp" className="font-medium text-primary-color no-underline hover:underline">
-          Create one
+          {t("auth.signIn.createOne")}
         </Link>
       </p>
     </AuthLayout>

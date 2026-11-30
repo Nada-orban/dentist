@@ -12,34 +12,20 @@ import {
   DisclosurePanel,
   DialogBackdrop,
   DialogPanel,
-  DialogTitle,
-  TransitionChild,
 } from "@headlessui/react";
 import { IoIosArrowDown } from "react-icons/io";
 import { MdOutlineClose } from "react-icons/md";
-import { FaBars, FaChevronRight, FaTooth } from "react-icons/fa";
-import * as Logo from "../../public/logo.jpg";
-import Image from "next/image";
-import { TiThMenuOutline } from "react-icons/ti";
+import { FaBars } from "react-icons/fa";
 import Link from "next/link";
-import { services } from "../data/services";
 import { useRouter } from "next/router";
-
-const products = services.map((s) => ({
-  name: s.title,
-  href: `/services/${s.slug}`,
-}));
-const aboutinfo = [
-  // { name: 'Contact Us', href: '#' },
-  { name: "Our Doctors", href: "/doctors" },
-  // { name: 'Cosmetic', href: '#' },
-];
-
-function classNames(...classes: any[]) {
-  return classes.filter(Boolean).join(" ");
-}
+import { getServices } from "../data/services";
+import { useT } from "../i18n";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Example() {
+  const { t, locale, isArabic } = useT();
+  const services = getServices(locale);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuClosing, setMenuClosing] = useState(false);
   // Play the slide-out animation first, then really close the menu.
@@ -51,7 +37,6 @@ export default function Example() {
       setMenuClosing(false);
     }, 300);
   };
-  //login
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
@@ -67,23 +52,22 @@ export default function Example() {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("Token1");
-    if (token) {
-      setIsLoggedIn(true);
-    } else {
-      setIsLoggedIn(false);
-    }
+    setIsLoggedIn(Boolean(localStorage.getItem("Token1")));
   }, []);
+
   const handleLogout = () => {
     localStorage.removeItem("Token1");
     localStorage.removeItem("UserRole");
+    localStorage.removeItem("UserName");
     setIsLoggedIn(false);
-    router.push("/register/signIn"); // or homepage
+    router.push("/register/signIn");
   };
-  const handleLogin = () => {
-    router.push("register/signIn");
-  };
-  console.log("isLoggedIn", isLoggedIn);
+
+  // Menu slides in from the side the language reads from.
+  const slideIn = isArabic ? "animate-menu-in-rtl" : "animate-menu-in";
+  const slideOut = isArabic ? "animate-menu-out-rtl" : "animate-menu-out";
+
+  const linkClass = "text-base font-normal leading-6 text-inherit no-underline";
 
   return (
     <header
@@ -95,67 +79,54 @@ export default function Example() {
             : "bg-transparent text-white"
       }`}
     >
-      <nav
-        className="container mx-auto flex items-center justify-between"
-        aria-label="Global"
-      >
+      <nav className="container mx-auto flex items-center justify-between" aria-label="Global">
         <div className="flex lg:flex-1">
-          <a
+          <Link
             href="/"
             className={`relative flex items-center no-underline transition-all duration-300 ${
-              light ? "py-3 sm:py-2.5" : dark ? "py-3" : "py-3 sm:py-2 sm:pl-5"
+              light ? "py-3 sm:py-2.5" : dark ? "py-3" : "py-3 sm:py-2 sm:ps-5"
             }`}
           >
-            <span className="sr-only">Luxury Dental Care</span>
+            <span className="sr-only">{t("brand")}</span>
             <img
               src={light ? "/logo-dark-tooth.png" : "/logo-tooth.png"}
               alt=""
               aria-hidden="true"
               className={
                 light
-                  ? "relative h-9 sm:h-7 w-auto mr-2.5"
+                  ? "relative h-9 sm:h-7 w-auto me-2.5"
                   : dark
-                    ? "relative h-8 xl:h-9 w-auto mr-2.5 sm:mr-3"
-                    : "relative h-9 w-auto mr-2.5 sm:mr-0 sm:absolute sm:left-0 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-45 sm:h-14 xl:h-20"
+                    ? "relative h-8 xl:h-9 w-auto me-2.5 sm:me-3"
+                    : "relative h-9 w-auto me-2.5 sm:me-0 sm:absolute sm:start-0 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-45 sm:h-14 xl:h-20"
               }
             />
             <img
               src={light ? "/logo-dark-text.png" : "/logo-text.png"}
-              alt="Luxury Dental Care"
+              alt={t("brand")}
               className={`relative z-10 w-auto transition-all duration-300 ${
-                light
-                  ? "h-7 sm:h-6 "
-                  : dark
-                    ? "h-7 sm:h-8 xl:h-9"
-                    : "h-7 sm:h-11 xl:h-12"
+                light ? "h-7 sm:h-6" : dark ? "h-7 sm:h-8 xl:h-9" : "h-7 sm:h-11 xl:h-12"
               }`}
             />
-          </a>
+          </Link>
         </div>
+
         <button
           type="button"
-          aria-label="Open menu"
-          className="lg:hidden p-2 -mr-2 text-inherit"
+          aria-label={t("nav.openMenu")}
+          className="lg:hidden p-2 -me-2 text-inherit"
           onClick={() => setMobileMenuOpen(true)}
         >
           <FaBars className="w-6 h-6" />
         </button>
+
         <div className="hidden lg:block">
-          <div className="flex justify-end items-center"></div>
           <div
             className={`flex items-center transition-all duration-300 ${light ? "py-0" : dark ? "py-3" : "py-5"}`}
           >
-            <PopoverGroup className="hidden lg:flex lg:gap-x-6 xl:gap-x-10">
-              <a
-                href=""
-                className="text-base font-normal leading-6 text-inherit no-underline"
-              >
-                About
-              </a>
-
+            <PopoverGroup className="hidden lg:flex lg:items-center lg:gap-x-5 xl:gap-x-9">
               <Popover className="relative">
                 <PopoverButton className="group flex items-center gap-x-1 text-base font-normal leading-6 text-inherit outline-none">
-                  Services
+                  {t("nav.services")}
                   <IoIosArrowDown
                     className="h-4 w-4 flex-none text-inherit transition-transform duration-200 group-data-[open]:rotate-180"
                     aria-hidden="true"
@@ -171,13 +142,13 @@ export default function Example() {
                   leaveFrom="opacity-100 translate-y-0"
                   leaveTo="opacity-0 translate-y-2"
                 >
-                  <PopoverPanel className="absolute -left-24 top-full z-30 mt-5 w-[32rem] rounded-3xl bg-white p-3 text-main-color shadow-2xl ring-1 ring-main-color/10">
+                  <PopoverPanel className="absolute -start-24 top-full z-30 mt-5 w-[32rem] rounded-3xl bg-white p-3 text-main-color shadow-2xl ring-1 ring-main-color/10">
                     {({ close }) => (
                       <>
                         {/* little arrow pointing at the button */}
                         <span
                           aria-hidden="true"
-                          className="absolute -top-1.5 left-28 h-3 w-3 rotate-45 border-l border-t border-main-color/10 bg-white"
+                          className="absolute -top-1.5 start-28 h-3 w-3 rotate-45 border-s border-t border-main-color/10 bg-white"
                         />
                         <div className="grid grid-cols-2 gap-1">
                           {services.map((s) => (
@@ -199,15 +170,14 @@ export default function Example() {
                           ))}
                         </div>
                         <div className="mt-2 flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
-                          <span className="text-xs text-main-color/60">
-                            Not sure which treatment you need?
-                          </span>
+                          <span className="text-xs text-main-color/60">{t("nav.notSure")}</span>
                           <Link
                             href="/services"
                             onClick={() => close()}
                             className="inline-flex items-center gap-2 text-sm font-medium text-primary-color no-underline hover:text-dark-primary-color"
                           >
-                            View all services <span aria-hidden="true">→</span>
+                            {t("nav.viewAllServices")}
+                            <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
                           </Link>
                         </div>
                       </>
@@ -216,78 +186,60 @@ export default function Example() {
                 </Transition>
               </Popover>
 
-              <a
-                href="/doctors"
-                className="text-base font-normal leading-6 text-inherit no-underline"
-              >
-                Our Doctors
-              </a>
-              <a
-                href="/contact"
-                className="text-base font-normal leading-6 text-inherit no-underline"
-              >
-                Contact Us
-              </a>
+              <Link href="/doctors" className={linkClass}>
+                {t("nav.ourDoctors")}
+              </Link>
+              <Link href="/contact" className={linkClass}>
+                {t("nav.contactUs")}
+              </Link>
 
-              <a
-                href="/register/signIn"
-                className="text-base font-normal leading-6 text-inherit no-underline"
-                onClick={isLoggedIn ? handleLogout : handleLogin}
-              >
-                {isLoggedIn ? "Logout" : "Login"}
-              </a>
+              {isLoggedIn ? (
+                <button type="button" onClick={handleLogout} className={`${linkClass} bg-transparent p-0`}>
+                  {t("nav.logout")}
+                </button>
+              ) : (
+                <Link href="/register/signIn" className={linkClass}>
+                  {t("nav.login")}
+                </Link>
+              )}
             </PopoverGroup>
+
+            <LanguageSwitcher tone={light ? "light" : "dark"} className="ms-6" />
+
             <Link
               href="/booking"
-              className={`ms-6 xl:ms-10 rounded-full border px-5 py-1.5 text-base no-underline transition-colors   ${
+              className={`ms-4 xl:ms-6 whitespace-nowrap rounded-full border px-5 py-1.5 text-base no-underline transition-colors ${
                 light
-                  ? "border-primary-color bg-primary-color text-white hover:bg-dark-primary-color "
+                  ? "border-primary-color bg-primary-color text-white hover:bg-dark-primary-color"
                   : "border-primary-color text-white hover:bg-dark-primary-color hover:text-main-color"
               }`}
             >
-              Book Appointment
+              {t("nav.bookAppointment")}
             </Link>
           </div>
         </div>
       </nav>
-      <Dialog
-        open={mobileMenuOpen}
-        onClose={closeMenu}
-        className="relative z-50 lg:hidden"
-      >
+
+      {/* Phone menu */}
+      <Dialog open={mobileMenuOpen} onClose={closeMenu} className="relative z-50 lg:hidden">
         <DialogBackdrop
-          className={`fixed inset-0 bg-black/60 ${
-            menuClosing ? "animate-fade-out" : "animate-fade-in"
-          }`}
+          className={`fixed inset-0 bg-black/60 ${menuClosing ? "animate-fade-out" : "animate-fade-in"}`}
         />
         <div className="fixed inset-0 flex justify-end">
           <DialogPanel
             className={`flex h-full w-full max-w-sm flex-col bg-main-color text-white shadow-2xl ${
-              menuClosing ? "animate-menu-out" : "animate-menu-in"
+              menuClosing ? slideOut : slideIn
             }`}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-              <a
-                href="/"
-                className="flex items-center gap-2 no-underline"
-                onClick={() => closeMenu()}
-              >
-                <img
-                  src="/logo-tooth.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="h-8 w-auto"
-                />
-                <img
-                  src="/logo-text.png"
-                  alt="Luxury Dental Care"
-                  className="h-7 w-auto"
-                />
-              </a>
+              <Link href="/" className="flex items-center gap-2 no-underline" onClick={() => closeMenu()}>
+                <img src="/logo-tooth.png" alt="" aria-hidden="true" className="h-8 w-auto" />
+                <img src="/logo-text.png" alt={t("brand")} className="h-7 w-auto" />
+              </Link>
               <button
                 type="button"
-                aria-label="Close menu"
-                className="p-2 -mr-2 text-white"
+                aria-label={t("nav.closeMenu")}
+                className="p-2 -me-2 text-white"
                 onClick={() => closeMenu()}
               >
                 <MdOutlineClose className="h-7 w-7" />
@@ -302,27 +254,24 @@ export default function Example() {
                     onClick={() => closeMenu()}
                     className="block py-4 font-display text-2xl text-white no-underline"
                   >
-                    Home
+                    {t("nav.home")}
                   </Link>
                 </li>
                 <li className="border-b border-white/10">
                   <Disclosure>
                     <DisclosureButton className="flex w-full items-center justify-between py-4 font-display text-2xl text-white">
-                      Services
-                      <IoIosArrowDown
-                        className="h-5 w-5 text-primary-color"
-                        aria-hidden="true"
-                      />
+                      {t("nav.services")}
+                      <IoIosArrowDown className="h-5 w-5 text-primary-color" aria-hidden="true" />
                     </DisclosureButton>
                     <DisclosurePanel className="pb-3">
-                      {products.map((item) => (
+                      {services.map((s) => (
                         <Link
-                          key={item.name}
-                          href={item.href}
+                          key={s.slug}
+                          href={`/services/${s.slug}`}
                           onClick={() => closeMenu()}
-                          className="block py-2 pl-3 text-base text-white/70 no-underline hover:text-white"
+                          className="block py-2 ps-3 text-base text-white/70 no-underline hover:text-white"
                         >
-                          {item.name}
+                          {s.title}
                         </Link>
                       ))}
                     </DisclosurePanel>
@@ -334,7 +283,7 @@ export default function Example() {
                     onClick={() => closeMenu()}
                     className="block py-4 font-display text-2xl text-white no-underline"
                   >
-                    Our Doctors
+                    {t("nav.ourDoctors")}
                   </Link>
                 </li>
                 <li className="border-b border-white/10">
@@ -343,7 +292,7 @@ export default function Example() {
                     onClick={() => closeMenu()}
                     className="block py-4 font-display text-2xl text-white no-underline"
                   >
-                    Contact Us
+                    {t("nav.contactUs")}
                   </Link>
                 </li>
               </ul>
@@ -355,8 +304,27 @@ export default function Example() {
                 onClick={() => closeMenu()}
                 className="block rounded-full bg-primary-color py-3 text-center text-sm font-medium text-white no-underline hover:bg-dark-primary-color"
               >
-                Book Appointment
+                {t("nav.bookAppointment")}
               </Link>
+              <div className="flex items-center justify-between text-sm">
+                <LanguageSwitcher tone="dark" />
+                {isLoggedIn ? (
+                  <button
+                    type="button"
+                    className="text-white/80"
+                    onClick={() => {
+                      closeMenu();
+                      handleLogout();
+                    }}
+                  >
+                    {t("nav.logout")}
+                  </button>
+                ) : (
+                  <Link href="/register/signIn" onClick={() => closeMenu()} className="text-white/80 no-underline">
+                    {t("nav.login")}
+                  </Link>
+                )}
+              </div>
             </div>
           </DialogPanel>
         </div>

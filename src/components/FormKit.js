@@ -3,14 +3,15 @@ import React, { useState } from "react";
 import { DialogPanel, DialogTitle } from "@headlessui/react";
 import { Field, ErrorMessage, useField } from "formik";
 import { FaTimes, FaEye, FaEyeSlash } from "react-icons/fa";
+import { useT } from "../i18n";
 
 export const inputClass =
   "w-full rounded-xl border border-main-color/15 bg-cream px-4 py-2.5 text-sm text-main-color outline-none transition placeholder:text-main-color/35 focus:border-primary-color focus:ring-2 focus:ring-primary-color/30";
 
 // Turns whatever the API sends back into one readable sentence.
-export const apiErrorText = (err) => {
+export const apiErrorText = (err, noServerText = "We couldn't reach the server. Please try again.") => {
   const data = err?.response?.data;
-  if (!data) return "We couldn't reach the server. Please try again.";
+  if (!data) return noServerText;
   if (typeof data === "string") return data;
   if (Array.isArray(data)) return data.join(" ");
   if (data.error) return `${data.error}`;
@@ -204,6 +205,7 @@ export const FormFooter = ({ onCancel, submitting, submitLabel = "Save", error }
 // Password box with a show/hide eye.
 export const PasswordField = ({ name, label, required, hint, full, autoComplete, placeholder }) => {
   const [show, setShow] = useState(false);
+  const { t } = useT();
   return (
     <Shell name={name} label={label} required={required} hint={hint} full={full}>
       <div className="relative">
@@ -213,13 +215,13 @@ export const PasswordField = ({ name, label, required, hint, full, autoComplete,
           type={show ? "text" : "password"}
           autoComplete={autoComplete}
           placeholder={placeholder}
-          className={`${inputClass} pr-12`}
+          className={`${inputClass} pe-12`}
         />
         <button
           type="button"
-          aria-label={show ? "Hide password" : "Show password"}
+          aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")}
           onClick={() => setShow((v) => !v)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-main-color/50 hover:text-main-color"
+          className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-main-color/50 hover:text-main-color"
         >
           {show ? <FaEyeSlash /> : <FaEye />}
         </button>

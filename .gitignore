@@ -40,3 +40,6 @@ videos/*
 !videos/*.js
 !videos/*.ts
 public/_next-video
+
+# second dev copy used for testing
+/.next-test

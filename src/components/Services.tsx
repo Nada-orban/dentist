@@ -1,30 +1,30 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { FaArrowRight } from 'react-icons/fa'
-import { services as servicesinfo } from '../data/services'
-
+import { getServices } from '../data/services'
+import { useT } from '../i18n'
+import ArrowIcon from './ArrowIcon'
 
 function Services() {
+  const { t, locale } = useT()
+  const servicesinfo = getServices(locale)
+
   return (
     <section className="bg-cream py-20">
       <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
         <div>
-          <p className="eyebrow mb-4">Our Services</p>
+          <p className="eyebrow mb-4">{t('servicesSection.eyebrow')}</p>
           <h2 className="text-4xl leading-tight">
-            Comprehensive Dental Care for <span className="serif-em">Every Smile</span>
+            {t('servicesSection.titleA')}
+            <span className="serif-em">{t('servicesSection.titleB')}</span>
           </h2>
-          <p className="text-main-color/70 mt-5 leading-relaxed">
-            From routine check-ups to advanced implants and cosmetic work, we
-            offer a full range of treatments to keep your smile healthy and
-            beautiful.
-          </p>
+          <p className="text-main-color/70 mt-5 leading-relaxed">{t('servicesSection.text')}</p>
           <Link
             href="/services"
             className="group inline-flex items-center gap-3 mt-8 bg-main-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"
           >
-            View All Services
-            <FaArrowRight className="transition-transform group-hover:translate-x-1" />
+            {t('servicesSection.viewAll')}
+            <ArrowIcon />
           </Link>
         </div>
 
@@ -44,7 +44,7 @@ function Services() {
               </div>
               <div className="flex items-center justify-between px-4 py-3">
                 <span className="text-sm font-medium">{service.title}</span>
-                <FaArrowRight className="text-xs text-primary-color transition-transform group-hover:translate-x-1" />
+                <ArrowIcon size={11} className="text-primary-color" />
               </div>
             </Link>
           ))}

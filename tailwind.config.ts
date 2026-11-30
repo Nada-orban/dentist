@@ -32,6 +32,15 @@ const config: Config = {
           from: { transform: "translateX(0)" },
           to: { transform: "translateX(100%)" },
         },
+        // same slide, but from the left (used when the page reads right to left)
+        "menu-in-rtl": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(0)" },
+        },
+        "menu-out-rtl": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-100%)" },
+        },
         "fade-in": {
           from: { opacity: "0" },
           to: { opacity: "1" },
@@ -44,6 +53,8 @@ const config: Config = {
       animation: {
         "menu-in": "menu-in 350ms cubic-bezier(0.22, 1, 0.36, 1)",
         "menu-out": "menu-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards",
+        "menu-in-rtl": "menu-in-rtl 350ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "menu-out-rtl": "menu-out-rtl 300ms cubic-bezier(0.4, 0, 1, 1) forwards",
         "fade-in": "fade-in 300ms ease-out",
         "fade-out": "fade-out 300ms ease-out forwards",
       },

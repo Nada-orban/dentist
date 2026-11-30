@@ -1,431 +1,365 @@
-"use client";
-import React, { useEffect, useState } from "react";
-// import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react'
-// import Tab from 'react-bootstrap/Tab';
-// import Tabs from 'react-bootstrap/Tabs';
-import Dropdown from "react-bootstrap/Dropdown";
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
-import { IoIosArrowDown } from "react-icons/io";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import React, { useEffect, useMemo, useState } from "react";
+import Head from "next/head";
+import Link from "next/link";
+import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
+import { FaCheck, FaRegCalendarAlt, FaRegClock, FaUserMd } from "react-icons/fa";
 import API_URL from "../api/config";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import AppointmentDatePicker from "../../components/AppointmentDatePicker";
-import { useFormikContext } from "formik";
-import { format } from "date-fns";
-import { FaCheck } from "react-icons/fa6";
+import { todayISO } from "../../utils/dashboard";
+import { useT } from "../../i18n";
+import ArrowIcon from "../../components/ArrowIcon";
+import {
+  SectionTitle,
+  TextField,
+  SelectField,
+  TextAreaField,
+  ChipGroup,
+  Shell,
+  apiErrorText,
+} from "../../components/FormKit";
 
 const domain = `${API_URL}`;
-const createReservstionUrl = `${domain}/api/reservation/appointments/book/`;
-const getReservstionUrl = `${domain}/api/reservation/appointments/`;
+const createUrl = `${domain}/api/reservation/appointments/book/`;
 const getDoctorsUrl = `${domain}/api/doctors/`;
-const getBookedSlotsUrl = `${domain}/api/reservation/booked_slots/`;
+const bookedSlotsUrl = (doctorId, date) => `${domain}/api/reservation/booked_slots/${doctorId}/${date}/`;
 
-function index() {
-  const [reservationsData, setReservationsData] = useState("");
-  const [allDoctors, setAllDoctors] = React.useState([]);
-  const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [slots, setSlots] = useState([]);
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [finished, setFinished] = useState(false);
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// Arabic and Persian digits (٠١٢٣) typed on a phone keyboard become normal digits (0123).
+const normalizeDigits = (text) =>
+  `${text}`
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+
+// "09:00", "10:00"... between the doctor's start and end time.
+const makeSlots = (start, end, stepMinutes = 60) => {
+  const toMin = (time) => {
+    const [h, m] = time.split(":");
+    return Number(h) * 60 + Number(m);
+  };
+  const out = [];
+  for (let m = toMin(start || "09:00"); m < toMin(end || "17:00"); m += stepMinutes) {
+    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+  }
+  return out;
+};
+
+const nowHHMM = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+// Free-time picker: needs the chosen doctor and date.
+const TimeSlots = ({ doctors, refreshKey }) => {
+  const { t, formatTime } = useT();
+  const { values, setFieldValue } = useFormikContext();
+  const [booked, setBooked] = useState([]);
+  const doctor = doctors.find((d) => String(d.id) === String(values.doctor));
+  const ready = doctor && values.appointment_date;
 
   useEffect(() => {
-    const fetchAllDoctors = async () => {
-      try {
-        // Public page: no login token is sent (an old token would make the server refuse the request).
-        const response = await axios.get(getDoctorsUrl);
-
-        console.log("API Response:", response.data);
-        setAllDoctors(response.data); // ✅ Correctly set the response data
-      } catch (error) {
-        console.error(
-          "Error fetching AllDoctors:",
-          error.response ? error.response.data : error.message,
-        );
-      }
+    if (!ready) return;
+    let cancelled = false;
+    axios
+      .get(bookedSlotsUrl(doctor.id, values.appointment_date))
+      .then((res) => !cancelled && setBooked((res.data || []).map((x) => `${x}`.slice(0, 5))))
+      .catch(() => !cancelled && setBooked([]));
+    return () => {
+      cancelled = true;
     };
+  }, [ready, doctor?.id, values.appointment_date, refreshKey]);
 
-    fetchAllDoctors();
-  }, []);
-
-  const validationSchema = Yup.object({
-    full_name: Yup.string()
-      .min(3, "Must be at least 3 characters")
-      .required("Full name is required"),
-    email: Yup.string().email("Invalid email format"),
-    phone: Yup.string()
-      .matches(/^[0-9]{11}$/, "Phone number must be 10 digits")
-      .required("Phone number is required"),
-
-    // reason: Yup.string().min(10, "Please provide more details"),
-  });
-  function generateTimeSlots(startTime, endTime, intervalMinutes) {
-    const slots = [];
-    const start = new Date(`1970-01-01T${startTime}`);
-    const end = new Date(`1970-01-01T${endTime}`);
-
-    while (start < end) {
-      const hours = start.getHours().toString().padStart(2, "0");
-      const minutes = start.getMinutes().toString().padStart(2, "0");
-      slots.push(`${hours}:${minutes}`);
-      start.setMinutes(start.getMinutes() + intervalMinutes);
-      setSlots(slots);
+  // If the chosen time got taken in the meantime, clear it.
+  useEffect(() => {
+    if (values.appointment_time && booked.includes(values.appointment_time)) {
+      setFieldValue("appointment_time", "");
     }
+  }, [booked]);
 
-    return slots;
-  }
+  const weekday = values.appointment_date
+    ? WEEKDAYS[new Date(`${values.appointment_date}T00:00:00`).getDay()]
+    : "";
+  const offDay = doctor && weekday && doctor.available_days && !doctor.available_days.includes(weekday);
 
-  // Handle form submission
-  const handleSubmit = async (values) => {
-    console.log("Form data:", values);
-    try {
-      // Send data to backend
-      const response = await axios.post(
-        `${createReservstionUrl}`,
-        {
-          ...values,
-          appointment_date: format(values.appointment_date, "yyyy-MM-dd"),
-        },
-      );
-      console.log("Appointment booked successfully:", response.data);
-      setFinished(true);
-      // alert("Appointment booked successfully!");
-      // resetForm();
-      // window.location.reload(); // Reload the page to see the updated data
-      // Reset form after successful submission
-    } catch (error) {
-      console.error("Error booking appointment:", error);
-      alert("Failed to book appointment. Try again later.");
-    }
-  };
-
-  const handleDoctorTime = (id) => {
-    const doc = allDoctors.find((doctor) => doctor.id == id);
-    setSelectedDoctor(doc);
-    console.log("Selected doctor:", doc);
-    const startTime = doc.start_time;
-    const endTime = doc.end_time;
-
-    if (doc) {
-      generateTimeSlots(startTime, endTime, 60);
-    }
-  };
-  console.log("slots", slots);
+  let slots = ready ? makeSlots(doctor.start_time, doctor.end_time) : [];
+  // Today: hide the times that have already passed.
+  if (ready && values.appointment_date === todayISO()) slots = slots.filter((s) => s > nowHHMM());
+  const allTaken = ready && slots.length > 0 && slots.every((s) => booked.includes(s));
 
   return (
-    <div className="mt-32  ">
-      <div className=" container py-20 bg-gray-100">
-        {" "}
-        {finished ? (
-          <div className="font-bold mx-auto text-center text-2xl">
-            Appointment booked successfully
-          </div>
-        ) : (
-          <>
-            <h1 className="text-bold text-center">Book an Appointment</h1>
-            <div className="flex items-center justify-center flex-col md:flex-row w-full ">
-              <div className="w-full">
-                <TabGroup>
-                  {/* <TabList className="mb-6 rounded-full border border-black w-fit mx-auto ">
-                {patientInfo?.map((patient) => {
-                  return (
-                    <Tab
-                      key={patient.id}
-                      className="rounded-full py-1 px-3 text-sm/6 font-semibold text-black focus:outline-none data-[selected]:bg-primary-color   data-[selected]:data-[hover]:bg-primary-color data-[focus]:outline-1 data-[focus]:outline-primary-color"
-                    >
-                      {patient.title}
-                    </Tab>
-                  );
-                })}
-              </TabList> */}
-                  <TabPanels>
-                    <TabPanel>
-                      <div className="flex flex-col gap-2 mx-10   ">
-                        <Formik
-                          initialValues={{
-                            full_name: "",
-                            email: "",
-                            phone: "",
-                            age: "",
-                            doctor: "",
-                            appointment_date: "",
-                            appointment_time: "",
-                            message: "",
+    <Shell name="appointment_time" label={t("booking.time")} required full>
+      {!ready ? (
+        <p className="mb-0 rounded-xl bg-cream px-4 py-3 text-sm text-main-color/60">{t("booking.pickDoctorDate")}</p>
+      ) : (
+        <>
+          {offDay && (
+            <p className="mb-3 rounded-xl border border-primary-color/30 bg-primary-color/10 px-4 py-2.5 text-sm text-dark-primary-color">
+              {t("booking.offDay", {
+                name: (doctor.full_name || "").replace(/^dr\.?\s+/i, ""),
+                day: t(`days.${weekday}`),
+              })}
+            </p>
+          )}
+          {slots.length === 0 || allTaken ? (
+            <p className="mb-0 rounded-xl bg-cream px-4 py-3 text-sm text-main-color/60">{t("booking.noSlots")}</p>
+          ) : (
+            <>
+              <ChipGroup
+                options={slots.map((s) => ({ key: s, label: formatTime(`${s}:00`) }))}
+                value={values.appointment_time}
+                onToggle={(s) => setFieldValue("appointment_time", s)}
+                isDisabled={(s) => booked.includes(s)}
+              />
+              {booked.length > 0 && <p className="mb-0 mt-2 text-xs text-main-color/50">{t("booking.bookedHint")}</p>}
+            </>
+          )}
+        </>
+      )}
+    </Shell>
+  );
+};
+
+export default function BookingPage() {
+  const { t, isArabic, formatDate, formatTime, specialization } = useT();
+  const [doctors, setDoctors] = useState([]);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(null); // the booking, once saved
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    // Public page: no login token is sent (an old token would make the server refuse the request).
+    axios
+      .get(getDoctorsUrl)
+      .then((res) => setDoctors(res.data.filter((d) => d.is_active !== false)))
+      .catch((err) => console.error("Error fetching doctors:", err.response ? err.response.data : err.message));
+  }, []);
+
+  const initialValues = useMemo(
+    () => ({
+      full_name: "",
+      phone: "",
+      age: "",
+      email: "",
+      doctor: "",
+      appointment_date: todayISO(),
+      appointment_time: "",
+      message: "",
+    }),
+    []
+  );
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        full_name: Yup.string().trim().min(3, t("booking.errName")).required(t("booking.errNameReq")),
+        phone: Yup.string()
+          .matches(/^[0-9]{11}$/, t("booking.errPhone"))
+          .required(t("booking.errPhoneReq")),
+        age: Yup.number()
+          .typeError(t("booking.errAge"))
+          .min(1, t("booking.errAge"))
+          .max(120, t("booking.errAge"))
+          .required(t("booking.errAgeReq")),
+        email: Yup.string().email(t("booking.errEmail")),
+        doctor: Yup.string().required(t("booking.errDoctor")),
+        appointment_date: Yup.string().required(t("booking.errDate")),
+        appointment_time: Yup.string().required(t("booking.errTime")),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isArabic]
+  );
+
+  const handleSubmit = async (values, { setSubmitting }) => {
+    setError("");
+    try {
+      const payload = {
+        full_name: values.full_name.trim(),
+        phone: values.phone,
+        age: Number(values.age),
+        doctor: values.doctor,
+        appointment_date: values.appointment_date,
+        appointment_time: values.appointment_time,
+      };
+      if (values.email.trim()) payload.email = values.email.trim();
+      if (values.message.trim()) payload.message = values.message.trim();
+
+      await axios.post(createUrl, payload);
+      setDone({ ...values, doctorRecord: doctors.find((d) => String(d.id) === String(values.doctor)) });
+    } catch (err) {
+      const text = JSON.stringify(err.response?.data || "");
+      if (err.response?.status === 429) setError(t("booking.tooMany"));
+      else if (/already taken/i.test(text)) {
+        setError(t("booking.slotTaken"));
+        setRefreshKey((k) => k + 1); // reload the free times
+      } else if (/phone/i.test(text) && /already exists/i.test(text)) setError(t("booking.phoneUsed"));
+      else if (!err.response) setError(apiErrorText(err, t("auth.serverDown")));
+      else setError(t("booking.failed"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const doctorName = (d) => t("doctors.namePrefix", { name: (d.full_name || "").replace(/^dr\.?\s+/i, "") });
+
+  return (
+    <>
+      <Head>
+        <title>{`${t("booking.pageTitle")} | ${t("brand")}`}</title>
+      </Head>
+
+      <section className="border-b border-main-color/10 bg-white pb-12 pt-32">
+        <div className="container mx-auto">
+          <p className="eyebrow mb-4">{t("booking.eyebrow")}</p>
+          <h1 className="max-w-2xl text-4xl text-main-color md:text-5xl">{t("booking.title")}</h1>
+          <p className="mt-5 max-w-xl leading-relaxed text-main-color/70">{t("booking.text")}</p>
+        </div>
+      </section>
+
+      <section className="bg-cream py-16">
+        <div className="container mx-auto">
+          <div className="mx-auto max-w-3xl rounded-3xl bg-white p-6 shadow-sm sm:p-10">
+            {done ? (
+              <div className="text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-color/15 text-primary-color">
+                  <FaCheck size={24} />
+                </div>
+                <h2 className="mb-2 text-3xl text-main-color">{t("booking.doneTitle")}</h2>
+                <p className="mb-6 text-main-color/70">{t("booking.doneText", { name: done.full_name })}</p>
+                <ul className="mx-auto mb-6 max-w-sm list-none space-y-3 rounded-2xl bg-cream p-5 text-start text-main-color">
+                  {done.doctorRecord && (
+                    <li className="flex items-center gap-3">
+                      <FaUserMd className="shrink-0 text-primary-color" />
+                      {doctorName(done.doctorRecord)}
+                      <span className="text-sm text-main-color/60">
+                        {specialization(done.doctorRecord.specialization)}
+                      </span>
+                    </li>
+                  )}
+                  <li className="flex items-center gap-3">
+                    <FaRegCalendarAlt className="shrink-0 text-primary-color" />
+                    {formatDate(done.appointment_date)}
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <FaRegClock className="shrink-0 text-primary-color" />
+                    {formatTime(`${done.appointment_time}:00`)}
+                  </li>
+                </ul>
+                <p className="mb-8 text-sm text-main-color/50">{t("booking.doneHint")}</p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link
+                    href="/"
+                    className="group inline-flex items-center gap-2 rounded-full bg-primary-color px-7 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
+                  >
+                    {t("common.backToHome")} <ArrowIcon size={11} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setDone(null)}
+                    className="rounded-full border border-main-color/20 px-6 py-3 text-sm text-main-color transition-colors hover:bg-cream"
+                  >
+                    {t("booking.another")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="mb-6 text-sm text-main-color/60">{t("booking.required")}</p>
+                <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+                  {({ isSubmitting, setFieldValue }) => (
+                    <Form noValidate>
+                      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+                        <SectionTitle>{t("booking.patient")}</SectionTitle>
+                        <TextField name="full_name" label={t("booking.fullName")} required full autoComplete="name" />
+                        <TextField
+                          name="phone"
+                          label={t("booking.phone")}
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={11}
+                          required
+                          hint={t("booking.phoneHint")}
+                          autoComplete="tel"
+                          dir="ltr"
+                          onChange={(e) => setFieldValue("phone", normalizeDigits(e.target.value))}
+                        />
+                        <TextField
+                          name="age"
+                          label={t("booking.age")}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={3}
+                          required
+                          dir="ltr"
+                          onChange={(e) => setFieldValue("age", normalizeDigits(e.target.value))}
+                        />
+                        <TextField
+                          name="email"
+                          label={t("booking.email")}
+                          type="email"
+                          hint={t("booking.optional")}
+                          autoComplete="email"
+                          dir="ltr"
+                          full
+                        />
+
+                        <SectionTitle>{t("booking.visit")}</SectionTitle>
+                        <SelectField
+                          name="doctor"
+                          label={t("booking.doctor")}
+                          required
+                          onChange={(e) => {
+                            setFieldValue("doctor", e.target.value);
+                            setFieldValue("appointment_time", "");
                           }}
-                          validationSchema={validationSchema}
-                          onSubmit={handleSubmit}
                         >
-                          {({ values, isSubmitting, setFieldValue }) => {
-                            useEffect(() => {
-                              if (selectedDoctor && values.appointment_date) {
-                                fetch(
-                                  `${getBookedSlotsUrl}${selectedDoctor.id}/${format(
-                                    values.appointment_date,
-                                    "yyyy-MM-dd",
-                                  )}`,
-                                )
-                                  .then((res) => res.json())
-                                  .then((bookedTimes) => {
-                                    const allSlots = generateTimeSlots(
-                                      selectedDoctor.start_time,
-                                      selectedDoctor.end_time,
-                                      60,
-                                    );
-                                    const availableSlots = allSlots.filter(
-                                      (time) => !bookedTimes.includes(time),
-                                    );
-                                    setSlots(availableSlots);
-                                  });
-                              }
-                            }, [selectedDoctor, values.appointment_date]);
-
-                            return (
-                              <Form className="space-y-4">
-                                {/* Full Name */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-4">
-                                  <div>
-                                    <label className="block font-medium">
-                                      Full Name{" "}
-                                      <span className="text-red-500">*</span>
-                                    </label>
-                                    <Field
-                                      type="text"
-                                      name="full_name"
-                                      className="w-full p-2 border rounded-md"
-                                    />
-                                    <ErrorMessage
-                                      name="full_name"
-                                      component="div"
-                                      className="text-red-500 text-sm"
-                                    />
-                                  </div>
-                                  <div>
-                                    <label className="block font-medium">
-                                      Age{" "}
-                                      <span className="text-red-500">*</span>
-                                    </label>
-                                    <Field
-                                      type="number"
-                                      name="age"
-                                      className="w-full p-2 border rounded-md"
-                                    />
-                                    <ErrorMessage
-                                      name="age"
-                                      component="div"
-                                      className="text-red-500 text-sm"
-                                    />
-                                  </div>
-                                  {/* Email */}
-
-                                  {/* Phone */}
-                                  <div>
-                                    <label className="block font-medium">
-                                      Phone Number{" "}
-                                      <span className="text-red-500">*</span>
-                                    </label>
-                                    <Field
-                                      type="text"
-                                      name="phone"
-                                      className="w-full p-2 border rounded-md"
-                                    />
-                                    <ErrorMessage
-                                      name="phone"
-                                      component="div"
-                                      className="text-red-500 text-sm"
-                                    />
-                                  </div>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-4">
-                                  {/* Date */}
-                                  <div>
-                                    <label className="block font-medium">
-                                      Choose a Doctor{" "}
-                                      <span className="text-red-500">*</span>
-                                    </label>
-                                    <Field
-                                      as="select"
-                                      name="doctor"
-                                      className="w-full p-2 border rounded-md"
-                                      value={values.doctor}
-                                      onChange={(e) => {
-                                        const selectedId = e.target.value;
-                                        setFieldValue("doctor", selectedId); // update Formik's value
-                                        handleDoctorTime(selectedId);
-                                      }}
-                                    >
-                                      <option value="" disabled>
-                                        -- Select Doctor --
-                                      </option>
-                                      {allDoctors.map((doc) => (
-                                        <option key={doc.id} value={doc.id}>
-                                          {doc.full_name} – {doc.specialization}
-                                        </option>
-                                      ))}
-                                    </Field>
-                                    <ErrorMessage
-                                      name="doctor"
-                                      component="div"
-                                      className="text-red-500 text-sm"
-                                    />
-                                  </div>
-                                  {/* <div>
-                              <label className="block font-medium">
-                                Appointment Date <span>*</span>
-                              </label>
-                              <Field
-                                type="date"
-                                name="appointment_date"
-                                className="w-full p-2 border rounded-md"
-                              />
-                              <ErrorMessage
-                                name="date"
-                                component="div"
-                                className="text-red-500 text-sm"
-                              />
-                            </div> */}
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 ">
-                                    <AppointmentDatePicker
-                                      doctor={selectedDoctor}
-                                    />
-
-                                    {/* Time */}
-                                    <div>
-                                      <label className="block font-medium">
-                                        Appointment Time{" "}
-                                        <span className="text-red-500">*</span>
-                                      </label>
-                                      <Field
-                                        as="select"
-                                        name="appointment_time"
-                                        className="w-full p-2 border rounded-md"
-                                      >
-                                        <option value="">Select a time</option>
-                                        {slots?.map((slot) => (
-                                          <option value={slot}>{slot}</option>
-                                        ))}
-                                      </Field>
-                                      <ErrorMessage
-                                        name="time"
-                                        component="div"
-                                        className="text-red-500 text-sm"
-                                      />
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <label className="block font-medium">
-                                      Email
-                                      <span className="text-xs ms-1">
-                                        (Optional){" "}
-                                      </span>
-                                    </label>
-                                    <Field
-                                      type="email"
-                                      name="email"
-                                      className="w-full p-2 border rounded-md"
-                                    />
-                                    <ErrorMessage
-                                      name="email"
-                                      component="div"
-                                      className="text-red-500 text-sm"
-                                    />
-                                  </div>
-                                </div>
-
-                                {/* Reason for Appointment */}
-                                <div className="mb-4">
-                                  <label className="block font-medium ">
-                                    Reason for Appointment{" "}
-                                    <span className="text-xs ms-1">
-                                      (Optional){" "}
-                                    </span>
-                                  </label>
-                                  <Field
-                                    as="textarea"
-                                    name="message"
-                                    className="w-full p-2 border rounded-md"
-                                    rows="3"
-                                  />
-                                  <ErrorMessage
-                                    name="message"
-                                    component="div"
-                                    className="text-red-500 text-sm"
-                                  />
-                                </div>
-
-                                {/* Submit Button */}
-                                <button
-                                  type="submit"
-                                  disabled={isSubmitting}
-                                  className="btn1 btn-primary1 w-fit  mx-auto "
-                                >
-                                  {isSubmitting
-                                    ? "Booking..."
-                                    : "Book Appointment"}
-                                </button>
-                              </Form>
-                            );
+                          <option value="">{t("booking.selectDoctor")}</option>
+                          {doctors.map((doc) => (
+                            <option key={doc.id} value={doc.id}>
+                              {doctorName(doc)} – {specialization(doc.specialization)}
+                            </option>
+                          ))}
+                        </SelectField>
+                        <TextField
+                          name="appointment_date"
+                          label={t("booking.date")}
+                          type="date"
+                          min={todayISO()}
+                          required
+                          onChange={(e) => {
+                            setFieldValue("appointment_date", e.target.value);
+                            setFieldValue("appointment_time", "");
                           }}
-                        </Formik>
+                        />
+                        <TimeSlots doctors={doctors} refreshKey={refreshKey} />
+                        <TextAreaField
+                          name="message"
+                          label={t("booking.reason")}
+                          hint={t("booking.optional")}
+                        />
                       </div>
-                    </TabPanel>
-                  </TabPanels>
-                </TabGroup>
 
-                {/* <Tabs
-            defaultActiveKey="New Patient"
-            id="uncontrolled-tab-example"
-            className="mb-3 rounded-full border border-black w-fit"
-          >
-            <Tab eventKey="New Patient" title="New Patient">
-              <div className='flex flex-col gap-2'>
-                <Menu >
-                  <MenuButton className="rounded-full border border-black p-2" >Please Select a Service </MenuButton>
-                  <MenuItems anchor="bottom">
-                    <MenuItem>
-                      <a className="block data-[focus]:bg-blue-100" href="/settings">
-                        Settings
-                      </a>
-                    </MenuItem>
-                    <MenuItem>
-                      <a className="block data-[focus]:bg-blue-100" href="/support">
-                        Support
-                      </a>
-                    </MenuItem>
-                    <MenuItem>
-                      <a className="block data-[focus]:bg-blue-100" href="/license">
-                        License
-                      </a>
-                    </MenuItem>
-                  </MenuItems>
-                </Menu>
-                <input type='date' className='rounded-full' />
-              </div>
-
-            </Tab>
-            <Tab eventKey="Existing Patient" title="Existing Patient">
-              <Dropdown>
-                <Dropdown.Toggle variant="success" id="dropdown-basic">
-                  Dropdown Button
-                </Dropdown.Toggle>
-
-                <Dropdown.Menu>
-                  <Dropdown.Item href="#/action-1">Action</Dropdown.Item>
-                  <Dropdown.Item href="#/action-2">Another action</Dropdown.Item>
-                  <Dropdown.Item href="#/action-3">Something else</Dropdown.Item>
-                </Dropdown.Menu>
-              </Dropdown>
-            </Tab>
-          </Tabs> */}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+                      {error && (
+                        <p className="mb-0 mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                          {error}
+                        </p>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="group mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-primary-color py-3.5 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color disabled:opacity-60 sm:w-auto sm:px-10"
+                      >
+                        {isSubmitting ? t("booking.busy") : t("booking.submit")}
+                        {!isSubmitting && <ArrowIcon size={11} />}
+                      </button>
+                    </Form>
+                  )}
+                </Formik>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
-
-export default index;

@@ -1,26 +1,32 @@
 import Link from "next/link";
 import Head from "next/head";
-import { FaArrowRight, FaCheck, FaPhoneAlt } from "react-icons/fa";
-import { services, getService } from "../../data/services";
+import { FaCheck, FaPhoneAlt } from "react-icons/fa";
+import { services, getService, localizeService, getServices } from "../../data/services";
+import { PHONE } from "../../data/clinic";
+import { useT } from "../../i18n";
+import ArrowIcon from "../../components/ArrowIcon";
 
-export async function getStaticPaths() {
+// One page per service, in every language.
+export async function getStaticPaths({ locales }) {
   return {
-    paths: services.map((s) => ({ params: { slug: s.slug } })),
+    paths: services.flatMap((s) => locales.map((locale) => ({ params: { slug: s.slug }, locale }))),
     fallback: false,
   };
 }
 
 export async function getStaticProps({ params }) {
-  return { props: { service: getService(params.slug) } };
+  return { props: { slug: params.slug } };
 }
 
-export default function ServicePage({ service }) {
-  const others = services.filter((s) => s.slug !== service.slug);
+export default function ServicePage({ slug }) {
+  const { t, locale } = useT();
+  const service = localizeService(getService(slug), locale);
+  const others = getServices(locale).filter((s) => s.slug !== slug);
 
   return (
     <>
       <Head>
-        <title>{`${service.title} | Luxury Dental Clinic`}</title>
+        <title>{`${service.title} | ${t("brand")}`}</title>
         <meta name="description" content={service.summary} />
       </Head>
 
@@ -28,26 +34,19 @@ export default function ServicePage({ service }) {
         <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-10 items-center">
           <div>
             <p className="eyebrow mb-4">
-              <Link
-                href="/services"
-                className="text-primary-color no-underline hover:underline"
-              >
-                Services
+              <Link href="/services" className="text-primary-color no-underline hover:underline">
+                {t("servicePage.services")}
               </Link>{" "}
               · {service.title}
             </p>
-            <h1 className="text-4xl md:text-5xl text-main-color">
-              {service.title}
-            </h1>
-            <p className="text-main-color/70 mt-5 max-w-xl leading-relaxed">
-              {service.summary}
-            </p>
+            <h1 className="text-4xl md:text-5xl text-main-color">{service.title}</h1>
+            <p className="text-main-color/70 mt-5 max-w-xl leading-relaxed">{service.summary}</p>
             <Link
               href="/booking"
               className="group inline-flex items-center gap-3 mt-8 bg-primary-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"
             >
-              Book an Appointment
-              <FaArrowRight className="transition-transform group-hover:translate-x-1" />
+              {t("common.bookAppointment")}
+              <ArrowIcon />
             </Link>
           </div>
           <img
@@ -62,16 +61,14 @@ export default function ServicePage({ service }) {
         <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-12">
           <div className="lg:col-span-2 space-y-14">
             <div>
-              <p className="eyebrow mb-3">Overview</p>
-              <h2 className="text-3xl mb-4">What is it?</h2>
-              <p className="text-main-color/80 leading-relaxed">
-                {service.overview}
-              </p>
+              <p className="eyebrow mb-3">{t("servicePage.overview")}</p>
+              <h2 className="text-3xl mb-4">{t("servicePage.whatIsIt")}</h2>
+              <p className="text-main-color/80 leading-relaxed">{service.overview}</p>
             </div>
 
             <div>
-              <p className="eyebrow mb-3">Is it for you?</p>
-              <h2 className="text-3xl mb-4">Who is it for?</h2>
+              <p className="eyebrow mb-3">{t("servicePage.isItForYou")}</p>
+              <h2 className="text-3xl mb-4">{t("servicePage.whoFor")}</h2>
               <ul className="list-none p-0 space-y-3">
                 {service.goodFor.map((item) => (
                   <li key={item} className="flex gap-3 text-main-color/80">
@@ -83,14 +80,11 @@ export default function ServicePage({ service }) {
             </div>
 
             <div>
-              <p className="eyebrow mb-3">Benefits</p>
-              <h2 className="text-3xl mb-4">Why choose it</h2>
+              <p className="eyebrow mb-3">{t("servicePage.benefits")}</p>
+              <h2 className="text-3xl mb-4">{t("servicePage.whyChoose")}</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {service.benefits.map((item) => (
-                  <div
-                    key={item}
-                    className="bg-white rounded-2xl p-5 shadow-sm text-main-color/80"
-                  >
+                  <div key={item} className="bg-white rounded-2xl p-5 shadow-sm text-main-color/80">
                     {item}
                   </div>
                 ))}
@@ -98,8 +92,8 @@ export default function ServicePage({ service }) {
             </div>
 
             <div>
-              <p className="eyebrow mb-3">The process</p>
-              <h2 className="text-3xl mb-6">What to expect</h2>
+              <p className="eyebrow mb-3">{t("servicePage.process")}</p>
+              <h2 className="text-3xl mb-6">{t("servicePage.whatToExpect")}</h2>
               <ol className="list-none p-0 space-y-6">
                 {service.steps.map((step, i) => (
                   <li key={step.title} className="flex gap-x-5">
@@ -107,12 +101,8 @@ export default function ServicePage({ service }) {
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="text-lg font-semibold mb-1">
-                        {step.title}
-                      </h3>
-                      <p className="text-main-color/80 mb-0 leading-relaxed">
-                        {step.text}
-                      </p>
+                      <h3 className="text-lg font-semibold mb-1">{step.title}</h3>
+                      <p className="text-main-color/80 mb-0 leading-relaxed">{step.text}</p>
                     </div>
                   </li>
                 ))}
@@ -120,23 +110,16 @@ export default function ServicePage({ service }) {
             </div>
 
             <div>
-              <p className="eyebrow mb-3">Questions</p>
-              <h2 className="text-3xl mb-6">Frequently asked</h2>
+              <p className="eyebrow mb-3">{t("servicePage.questions")}</p>
+              <h2 className="text-3xl mb-6">{t("servicePage.faq")}</h2>
               <div className="space-y-3">
                 {service.faqs.map((f) => (
-                  <details
-                    key={f.q}
-                    className="group bg-white rounded-2xl px-6 py-4 shadow-sm"
-                  >
+                  <details key={f.q} className="group bg-white rounded-2xl px-6 py-4 shadow-sm">
                     <summary className="cursor-pointer font-medium list-none flex justify-between items-center">
                       {f.q}
-                      <span className="text-primary-color text-xl transition-transform group-open:rotate-45">
-                        +
-                      </span>
+                      <span className="text-primary-color text-xl transition-transform group-open:rotate-45">+</span>
                     </summary>
-                    <p className="mt-3 mb-0 text-main-color/80 leading-relaxed">
-                      {f.a}
-                    </p>
+                    <p className="mt-3 mb-0 text-main-color/80 leading-relaxed">{f.a}</p>
                   </details>
                 ))}
               </div>
@@ -145,38 +128,33 @@ export default function ServicePage({ service }) {
 
           <aside className="space-y-6 lg:sticky lg:top-24 self-start">
             <div className="bg-main-color text-white rounded-2xl p-7">
-              <h3 className="font-display text-2xl text-white mb-3">
-                Book a visit
-              </h3>
-              <p className="text-white/80 text-sm leading-relaxed">
-                Choose your doctor and a time that suits you. We will confirm
-                your appointment.
-              </p>
+              <h3 className="font-display text-2xl text-white mb-3">{t("servicePage.bookVisit")}</h3>
+              <p className="text-white/80 text-sm leading-relaxed">{t("servicePage.bookVisitText")}</p>
               <Link
                 href="/booking"
                 className="block text-center bg-primary-color hover:bg-dark-primary-color text-white no-underline rounded-full px-6 py-3 text-sm font-medium transition-colors"
               >
-                Book Appointment
+                {t("nav.bookAppointment")}
               </Link>
               <a
-                href="tel:01032946286"
+                href={`tel:${PHONE}`}
                 className="mt-4 flex items-center justify-center gap-2 text-white no-underline text-sm"
               >
-                <FaPhoneAlt className="text-xs" /> 01032946286
+                <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{PHONE}</span>
               </a>
             </div>
 
             <div className="bg-white rounded-2xl p-7 shadow-sm">
-              <h3 className="font-display text-xl mb-4">Other services</h3>
+              <h3 className="font-display text-xl mb-4">{t("servicePage.otherServices")}</h3>
               <ul className="list-none p-0 space-y-3 mb-0">
                 {others.map((s) => (
                   <li key={s.slug}>
                     <Link
                       href={`/services/${s.slug}`}
-                      className="flex items-center justify-between text-main-color no-underline hover:text-primary-color"
+                      className="group flex items-center justify-between text-main-color no-underline hover:text-primary-color"
                     >
                       {s.title}
-                      <FaArrowRight className="text-xs text-primary-color" />
+                      <ArrowIcon size={11} className="text-primary-color" />
                     </Link>
                   </li>
                 ))}

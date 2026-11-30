@@ -121,3 +121,48 @@ h2 {
 .container {
   --bs-gutter-x: 2.5rem !important;
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Arabic (right to left)                                              */
+/* ------------------------------------------------------------------ */
+/* Arabic font everywhere, including headings (Playfair has no Arabic letters). */
+html[lang="ar"] body,
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] h4,
+html[lang="ar"] .font-display,
+html[lang="ar"] .serif-em {
+  font-family: "Cairo", "Inter", system-ui, sans-serif;
+}
+html[lang="ar"] h1,
+html[lang="ar"] h2 {
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* Arabic letters join together, so they must never be spaced out or forced to capitals. */
+html[lang="ar"] * {
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+/* There is no italic in Arabic: keep the gold highlight but upright. */
+html[lang="ar"] .serif-em {
+  font-style: normal;
+}
+/* Phone numbers, emails and addresses of websites always read left to right. */
+.ltr-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* Arabic letters look smaller than English ones at the same size, so everything is a little bigger. */
+html[lang="ar"] {
+  font-size: 17px;
+}
+html[lang="ar"] .eyebrow,
+html[lang="ar"] [class*="text-[11px]"],
+html[lang="ar"] [class*="text-[10px]"] {
+  font-size: 0.8rem !important;
+}

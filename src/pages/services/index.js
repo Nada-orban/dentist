@@ -1,19 +1,24 @@
 import Link from "next/link";
 import Head from "next/head";
-import { FaArrowRight } from "react-icons/fa";
-import { services } from "../../data/services";
+import { getServices } from "../../data/services";
+import { useT } from "../../i18n";
+import ArrowIcon from "../../components/ArrowIcon";
 
 export default function ServicesPage() {
+  const { t, locale } = useT();
+  const services = getServices(locale);
+
   return (
     <>
       <Head>
-        <title>Our Services | Luxury Dental Clinic</title>
+        <title>{`${t("servicesPage.title")} | ${t("brand")}`}</title>
       </Head>
       <section className="bg-white pt-32 pb-12 border-b border-main-color/10">
         <div className="container mx-auto px-6">
-          <p className="eyebrow mb-4">Our Services</p>
+          <p className="eyebrow mb-4">{t("servicesSection.eyebrow")}</p>
           <h1 className="text-4xl md:text-5xl max-w-2xl text-main-color">
-            Comprehensive Dental Care for <span className="serif-em">Every Smile</span>
+            {t("servicesSection.titleA")}
+            <span className="serif-em">{t("servicesSection.titleB")}</span>
           </h1>
         </div>
       </section>
@@ -36,7 +41,7 @@ export default function ServicesPage() {
                 <h2 className="text-2xl mb-2">{s.title}</h2>
                 <p className="text-main-color/70 text-sm leading-relaxed">{s.summary}</p>
                 <span className="inline-flex items-center gap-2 text-sm text-primary-color">
-                  Learn more <FaArrowRight className="text-xs transition-transform group-hover:translate-x-1" />
+                  {t("servicesPage.learnMore")} <ArrowIcon size={11} />
                 </span>
               </div>
             </Link>

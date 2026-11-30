@@ -1,3 +1,5 @@
+import { servicesAr } from "./servicesAr";
+
 // Content for every service page. Edit the text here and the pages update.
 // Have the doctor review the wording before the site goes live.
 export const services = [
@@ -196,3 +198,9 @@ export const services = [
 ];
 
 export const getService = (slug) => services.find((s) => s.slug === slug);
+
+// Returns the service with its text in the chosen language ("en" or "ar").
+export const localizeService = (service, locale) =>
+  locale === "ar" && servicesAr[service.slug] ? { ...service, ...servicesAr[service.slug] } : service;
+
+export const getServices = (locale) => services.map((s) => localizeService(s, locale));
