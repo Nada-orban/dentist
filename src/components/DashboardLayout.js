@@ -19,6 +19,7 @@ import API_URL from "../pages/api/config";
 const domain = `${API_URL}`;
 const logoutUrl = `${domain}/api/register/logout/`;
 const doctorUrl = `${domain}/api/dashboard/doctor/`;
+const meUrl = `${domain}/api/register/me/`;
 
 const navItems = [
   { label: "Home", href: "/dashboard", icon: MdDashboard },
@@ -52,18 +53,51 @@ const DashboardLayout = ({ children, doctorData }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fetched, setFetched] = useState(null);
   const [userName, setUserName] = useState("");
+  // The dashboard is only for staff and doctors. The server decides, not the browser:
+  // "checking" -> "ok" (allowed) or "offline" (server unreachable). Anyone else is sent away.
+  const [access, setAccess] = useState("checking");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const token = localStorage.getItem("Token1");
+    if (!token) {
+      router.replace("/register/signIn");
+      return;
+    }
+    setAccess("checking");
+    axios
+      .get(meUrl, { headers: { Authorization: token } })
+      .then((res) => {
+        if (res.data.role === "admin" || res.data.role === "doctor") {
+          localStorage.setItem("UserRole", res.data.role);
+          setAccess("ok");
+        } else {
+          router.replace("/"); // a normal account: back to the website
+        }
+      })
+      .catch((err) => {
+        if (err.response?.status === 401) {
+          // login is no longer valid
+          ["Token1", "UserRole", "UserName"].forEach((k) => localStorage.removeItem(k));
+          router.replace("/register/signIn");
+        } else {
+          setAccess("offline");
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
 
   // Pages that don't load the doctor themselves get it here.
   useEffect(() => {
     setUserName(localStorage.getItem("UserName") || "");
-    if (doctorData) return;
+    if (doctorData || access !== "ok") return;
     axios
       .get(doctorUrl, {
         headers: { Authorization: localStorage.getItem("Token1") },
       })
       .then((res) => setFetched(res.data))
       .catch(() => {});
-  }, [doctorData]);
+  }, [doctorData, access]);
 
   // Close the phone menu after navigating.
   useEffect(() => {
@@ -190,6 +224,25 @@ const DashboardLayout = ({ children, doctorData }) => {
       </div>
     </div>
   );
+
+  if (access !== "ok") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream px-6 text-center">
+        <p className="mb-0 text-main-color/70">
+          {access === "offline" ? "We couldn't reach the server." : "Checking your access…"}
+        </p>
+        {access === "offline" && (
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="rounded-full bg-primary-color px-6 py-2.5 text-sm font-medium text-white hover:bg-dark-primary-color"
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream lg:flex">
