@@ -13,6 +13,7 @@ import {
   SelectField,
   TextAreaField,
   DaysField,
+  PasswordField,
   Shell,
   apiErrorText,
 } from "./FormKit";
@@ -34,6 +35,8 @@ const emptyValues = {
   bio: "",
   is_active: true,
   profile_image: null,
+  login_username: "",
+  login_password: "",
 };
 
 // "10:52:00" -> "10:52" (what a time input expects)
@@ -52,9 +55,11 @@ const valuesFromDoctor = (d) => ({
   bio: d.bio || "",
   is_active: d.is_active !== false,
   profile_image: null, // only set when a new photo is chosen
+  login_username: d.login_username || "",
+  login_password: "", // never shown; leave empty to keep the current password
 });
 
-const validationSchema = Yup.object({
+const buildSchema = (hasLogin) => Yup.object({
   full_name: Yup.string().required("Full name is required"),
   email: Yup.string().email("Enter a valid email").required("Email is required"),
   phone: Yup.string().required("Phone number is required"),
@@ -62,6 +67,13 @@ const validationSchema = Yup.object({
   specialization: Yup.string().required("Specialization is required"),
   experience_years: Yup.number().typeError("Enter a number").min(0, "Must be 0 or more").nullable(),
   available_days: Yup.array().min(1, "Pick at least one day"),
+  login_password: Yup.string().when("login_username", {
+    is: (u) => Boolean(u && u.trim()),
+    then: (schema) => schema.test("pw", "Enter a password for the doctor to sign in with", function (v) {
+      // A doctor who already has a login can keep the old password (field left empty).
+      return Boolean(v) || hasLogin;
+    }),
+  }),
 });
 
 // Photo picker with a round preview. `current` is the photo the doctor already has.
@@ -102,6 +114,7 @@ const PhotoField = ({ name, current }) => {
 function AddDoctor({ doctor, onClose, onSaved }) {
   const editing = Boolean(doctor);
   const [error, setError] = useState("");
+  const validationSchema = React.useMemo(() => buildSchema(Boolean(doctor?.login_username)), [doctor]);
 
   const handleSubmit = async (values, { setSubmitting }) => {
     setError("");
@@ -120,6 +133,9 @@ function AddDoctor({ doctor, onClose, onSaved }) {
       values.available_days.forEach((day) => formData.append("available_days", day));
       // Only send a photo if a new one was chosen (otherwise the current one is kept).
       if (values.profile_image) formData.append("profile_image", values.profile_image);
+      // Optional sign-in for the doctor (made and linked automatically by the server).
+      if (values.login_username.trim()) formData.append("login_username", values.login_username.trim());
+      if (values.login_password) formData.append("login_password", values.login_password);
 
       const config = { headers: { Authorization: localStorage.getItem("Token1") } };
       const res = editing
@@ -166,6 +182,14 @@ function AddDoctor({ doctor, onClose, onSaved }) {
               <TextField name="phone" label="Phone" type="tel" required />
               <TextField name="email" label="Email" type="email" required full />
               <TextAreaField name="bio" label="Short bio" placeholder="A few lines patients will read about the doctor" />
+
+              <SectionTitle>Doctor sign-in (optional)</SectionTitle>
+              <p className="mb-0 text-sm text-main-color/60 sm:col-span-2">
+                Give the doctor a username and password so they can sign in and see only their own appointments.
+                {editing && doctor.login_username ? " Leave the password empty to keep the current one." : ""}
+              </p>
+              <TextField name="login_username" label="Login username" autoComplete="off" dir="ltr" placeholder="e.g. dr.mustafa" />
+              <PasswordField name="login_password" label={editing && doctor.login_username ? "New password" : "Login password"} autoComplete="new-password" />
 
               <SectionTitle>Availability</SectionTitle>
               <DaysField name="available_days" label="Working days" />

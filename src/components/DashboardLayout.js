@@ -154,7 +154,7 @@ const DashboardLayout = ({ children, doctorData }) => {
           <img
             src={doctor.profile_image}
             alt=""
-            className="h-11 w-11 rounded-full object-cover ring-2 ring-primary-color/60"
+            className="h-11 w-11 rounded-full object-cover object-top ring-2 ring-primary-color/60"
           />
         ) : (
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-color font-display text-lg text-white">

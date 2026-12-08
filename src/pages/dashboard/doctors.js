@@ -17,6 +17,16 @@ function DoctorsAdmin() {
   const [addOpen, setAddOpen] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [message, setMessage] = useState("");
+  // Only clinic staff (admin) can change doctors. Doctors just view. The server enforces this too.
+  const [canEdit, setCanEdit] = useState(false);
+
+  // Ask the server who is signed in. Staff can edit even if they are also a doctor.
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/api/register/me/`, { headers: { Authorization: localStorage.getItem("Token1") } })
+      .then((res) => setCanEdit(Boolean(res.data.is_staff)))
+      .catch(() => setCanEdit(false));
+  }, []);
 
   useEffect(() => {
     axios
@@ -49,6 +59,7 @@ function DoctorsAdmin() {
   return (
     <DashboardLayout>
       <PageHeader eyebrow="Team" title="Doctors" subtitle={`${doctors.length} on your team`}>
+        {canEdit && (
         <button
           type="button"
           onClick={() => setAddOpen(true)}
@@ -56,6 +67,7 @@ function DoctorsAdmin() {
         >
           <FaPlus size={11} /> Add Doctor
         </button>
+        )}
       </PageHeader>
 
       {message && (
@@ -69,7 +81,7 @@ function DoctorsAdmin() {
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {doctors.map((doctor) => (
-            <DoctorCard key={doctor.id} doctor={doctor} handleDeleteClick={setToDelete} />
+            <DoctorCard key={doctor.id} doctor={doctor} handleDeleteClick={setToDelete} canEdit={canEdit} />
           ))}
         </div>
       )}

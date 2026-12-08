@@ -5,7 +5,7 @@ import { FaTrashAlt, FaPen, FaPhoneAlt, FaRegClock, FaEnvelope } from "react-ico
 import AddDoctor from "./addDoctor";
 import { fmtTime, DAYS_SHORT } from "../utils/dashboard";
 
-const DoctorCard = ({ doctor, handleDeleteClick }) => {
+const DoctorCard = ({ doctor, handleDeleteClick, canEdit = false }) => {
   const [editOpen, setEditOpen] = useState(false);
   const days = doctor.available_days || [];
 
@@ -15,10 +15,10 @@ const DoctorCard = ({ doctor, handleDeleteClick }) => {
         <img
           src={doctor.profile_image}
           alt={doctor.full_name}
-          className="h-64 w-full shrink-0 rounded-2xl object-cover sm:h-56 sm:w-56"
+          className="h-80 w-full shrink-0 rounded-2xl bg-white object-cover object-top sm:h-72 sm:w-56"
         />
       ) : (
-        <div className="flex h-64 w-full shrink-0 items-center justify-center rounded-2xl bg-white font-display text-7xl text-primary-color sm:h-56 sm:w-56">
+        <div className="flex h-80 w-full shrink-0 items-center justify-center rounded-2xl bg-white font-display text-7xl text-primary-color sm:h-72 sm:w-56">
           {doctor.full_name?.charAt(0)}
         </div>
       )}
@@ -29,6 +29,7 @@ const DoctorCard = ({ doctor, handleDeleteClick }) => {
             <p className="eyebrow mb-1">{doctor.specialization}</p>
             <h2 className="mb-0 truncate font-display text-3xl text-main-color">{doctor.full_name}</h2>
           </div>
+          {canEdit && (
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
@@ -47,6 +48,7 @@ const DoctorCard = ({ doctor, handleDeleteClick }) => {
               <FaTrashAlt size={13} />
             </button>
           </div>
+          )}
         </div>
 
         <span
@@ -94,9 +96,9 @@ const DoctorCard = ({ doctor, handleDeleteClick }) => {
         </ul>
       </div>
 
-      <Dialog open={editOpen} onClose={() => setEditOpen(false)} className="relative z-50">
+      {canEdit && <Dialog open={editOpen} onClose={() => setEditOpen(false)} className="relative z-50">
         <AddDoctor doctor={doctor} onClose={() => setEditOpen(false)} />
-      </Dialog>
+      </Dialog>}
     </article>
   );
 };
