@@ -3,6 +3,7 @@ import Link from "next/link";
 import axios from "axios";
 import { FaRegCalendarAlt, FaRegClock, FaUserFriends, FaArrowRight } from "react-icons/fa";
 import DashboardLayout, { PageHeader } from "../../components/DashboardLayout";
+import ClinicCalendar from "../../components/ClinicCalendar";
 import API_URL from "../api/config";
 import {
   todayISO,
@@ -86,6 +87,7 @@ const Empty = ({ children }) => (
 function DoctorDashboard() {
   const [doctorData, setDoctorData] = useState(null);
   const [error, setError] = useState("");
+  const [isStaff, setIsStaff] = useState(false);
 
   useEffect(() => {
     const fetchDashboardDoctorData = async () => {
@@ -103,6 +105,11 @@ function DoctorDashboard() {
       }
     };
     fetchDashboardDoctorData();
+    // Clinic staff also get the calendar of every doctor.
+    axios
+      .get(`${domain}/api/register/me/`, { headers: { Authorization: localStorage.getItem("Token1") } })
+      .then((res) => setIsStaff(Boolean(res.data.is_staff)))
+      .catch(() => {});
   }, []);
 
   const today = todayISO();
@@ -120,12 +127,14 @@ function DoctorDashboard() {
         subtitle="Here's an overview of your day."
       />
 
-      {error && (
+      {error && !isStaff && (
         <p className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </p>
       )}
 
+      {(!isStaff || doctorData) && (
+      <>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard icon={FaRegClock} label="Appointments today" value={todays.length} />
         <StatCard icon={FaRegCalendarAlt} label="Upcoming" value={upcoming.length} />
@@ -148,6 +157,14 @@ function DoctorDashboard() {
           )}
         </Panel>
       </div>
+      </>
+      )}
+
+      {isStaff && (
+        <div className={doctorData ? "mt-6" : ""}>
+          <ClinicCalendar />
+        </div>
+      )}
     </DashboardLayout>
   );
 }
