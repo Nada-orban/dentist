@@ -17,7 +17,7 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 import DashboardLayout from "../../components/DashboardLayout";
-import { FormModal, inputClass, apiErrorText } from "../../components/FormKit";
+import { FormModal, ChipGroup, inputClass, apiErrorText } from "../../components/FormKit";
 import { fmtTime, DAYS_SHORT, byDateTime } from "../../utils/dashboard";
 import API_URL from "../api/config";
 
@@ -46,6 +46,10 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
   const [phone, setPhone] = useState(doctor?.phone || "");
   const [email, setEmail] = useState(doctor?.email || me.email || "");
   const [bio, setBio] = useState(doctor?.bio || "");
+  const [editDays, setEditDays] = useState(doctor?.available_days || []);
+  const [startTime, setStartTime] = useState((doctor?.start_time || "").slice(0, 5));
+  const [endTime, setEndTime] = useState((doctor?.end_time || "").slice(0, 5));
+  const [active, setActive] = useState(doctor ? doctor.is_active !== false : true);
   const [photo, setPhoto] = useState(null);
   const [showPw, setShowPw] = useState(false);
   const [current, setCurrent] = useState("");
@@ -62,6 +66,14 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
       setError("The new passwords don't match.");
       return;
     }
+    if (doctor && startTime && endTime && startTime >= endTime) {
+      setError("The end time must be after the start time.");
+      return;
+    }
+    if (doctor && editDays.length === 0) {
+      setError("Choose at least one working day.");
+      return;
+    }
     setSaving(true);
     try {
       let updated = null;
@@ -70,6 +82,10 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
         form.append("phone", phone);
         form.append("email", email);
         form.append("bio", bio);
+        editDays.forEach((day) => form.append("available_days", day));
+        if (startTime) form.append("start_time", startTime);
+        if (endTime) form.append("end_time", endTime);
+        form.append("is_active", active ? "true" : "false");
         if (photo) form.append("profile_image", photo);
         const res = await axios.patch(`${API_URL}/api/doctors/me/`, form, auth());
         updated = res.data;
@@ -113,8 +129,27 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
               <Field label="About me">
                 <textarea rows={4} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} />
               </Field>
+              <Field label="Working days">
+                <ChipGroup
+                  options={WEEKDAY_NAMES.map((d) => ({ key: d, label: d.slice(0, 3) }))}
+                  value={editDays}
+                  onToggle={(day) => setEditDays((cur) => (cur.includes(day) ? cur.filter((d) => d !== day) : [...cur, day]))}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Start time">
+                  <input type="time" className={inputClass} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                </Field>
+                <Field label="End time">
+                  <input type="time" className={inputClass} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                </Field>
+              </div>
+              <label className="flex items-center gap-2 text-sm text-main-color">
+                <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+                Available for bookings
+              </label>
               <p className="mb-0 text-xs text-main-color/50">
-                Name, working days and hours are changed by clinic staff.
+                Name and specialization are changed by clinic staff.
               </p>
             </>
           )}
@@ -258,28 +293,28 @@ function Profile() {
               <FaPen size={11} /> Edit
             </button>
 
-            <div className="mt-6 flex flex-col items-center gap-6 text-center md:mt-2 md:flex-row md:items-center md:text-left">
+            <div className="mt-10 flex flex-col items-start gap-5 text-left sm:mt-6 sm:flex-row sm:items-center sm:gap-8">
               {doctor?.profile_image ? (
                 <img
                   src={doctor.profile_image}
                   alt={doctor.full_name}
-                  className="h-40 w-40 shrink-0 rounded-full border-4 border-white/20 bg-cream object-cover object-top md:h-48 md:w-48"
+                  className="h-32 w-32 shrink-0 rounded-full border-4 border-white/20 bg-cream object-cover object-top sm:h-44 sm:w-44"
                 />
               ) : (
-                <div className="flex h-40 w-40 shrink-0 items-center justify-center rounded-full border-4 border-white/20 bg-cream font-display text-6xl text-primary-color md:h-48 md:w-48">
+                <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-full border-4 border-white/20 bg-cream font-display text-6xl text-primary-color sm:h-44 sm:w-44">
                   {(doctor?.full_name || me.username).charAt(0).toUpperCase()}
                 </div>
               )}
 
               <div className="min-w-0 flex-1">
                 <h1 className="mb-1 font-display text-3xl text-white sm:text-4xl">{displayName}</h1>
-                <p className="mb-4 flex items-center justify-center gap-2 text-white/70 md:justify-start">
+                <p className="mb-4 flex items-center gap-2 text-white/70">
                   {doctor ? <FaMapMarkerAlt size={12} /> : <FaUserShield size={13} />}
                   {doctor?.specialization || "Clinic staff"}
                   {doctor && me.is_staff ? " · Clinic staff" : ""}
                 </p>
 
-                <div className="mb-5 flex items-center justify-center gap-2 md:justify-start">
+                <div className="mb-4 flex flex-wrap items-center gap-2">
                   {me.is_staff && (
                     <span title="Clinic staff" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white">
                       <FaCheck size={13} />
@@ -297,7 +332,25 @@ function Profile() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+                <ul className="m-0 mb-5 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0 text-sm text-white/80">
+                  {doctor?.phone && (
+                    <li className="flex items-center gap-2"><FaPhoneAlt size={11} className="text-primary-color" />{doctor.phone}</li>
+                  )}
+                  {email && (
+                    <li className="flex min-w-0 items-center gap-2"><FaEnvelope size={11} className="shrink-0 text-primary-color" /><span className="truncate">{email}</span></li>
+                  )}
+                  {doctor?.start_time && doctor?.end_time && (
+                    <li className="flex items-center gap-2"><FaRegClock size={11} className="text-primary-color" />{`${fmtTime(doctor.start_time)} – ${fmtTime(doctor.end_time)}`}</li>
+                  )}
+                  {doctor && (
+                    <li className="text-white/60">
+                      {doctor.gender}
+                      {doctor.experience_years ? ` · ${doctor.experience_years} years of experience` : ""}
+                    </li>
+                  )}
+                </ul>
+
+                <div className="flex flex-wrap items-center gap-3">
                   {doctor?.phone && (
                     <>
                       <a href={`tel:${doctor.phone}`} className="inline-flex items-center gap-2 rounded-full bg-primary-color px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color">
