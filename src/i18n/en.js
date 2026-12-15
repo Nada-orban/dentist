@@ -266,7 +266,7 @@ const en = {
     selectDoctor: "Select a doctor",
     date: "Date",
     time: "Time",
-    pickDoctorFirst: "Choose a doctor first to see the days they work.",
+    pickDoctorFirst: "Choose a doctor first",
     noDays: "This doctor has no working days set. Please choose another doctor.",
     pickDoctorDate: "Choose a doctor and a date to see the free times.",
     offDay: "Dr. {name} doesn't usually work on {day}s.",
