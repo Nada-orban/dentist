@@ -15,6 +15,7 @@ import {
   STATUS_STYLE,
   STATUS_LABEL,
   visitLabel,
+  patientLabel,
 } from "../../../utils/dashboard";
 
 const domain = `${API_URL}`;
@@ -183,9 +184,9 @@ function Appointments() {
                     {reservation.phone}
                     {reservation.age ? <span>· {reservation.age} yrs</span> : null}
                   </p>
-                  {reservation.visit_type && (
+                  {(reservation.visit_type || reservation.patient_status) && (
                     <span className="mt-2 inline-block rounded-full bg-primary-color/15 px-3 py-0.5 text-xs font-medium text-dark-primary-color">
-                      {visitLabel(reservation.visit_type)}
+                      {[patientLabel(reservation.patient_status), visitLabel(reservation.visit_type)].filter(Boolean).join(" · ")}
                     </span>
                   )}
                   {reservation.message && (

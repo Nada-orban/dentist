@@ -8,7 +8,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaCheck, FaRegCalendarAlt, FaRegClock, FaUserMd } from "react-icons/fa";
 import API_URL from "../api/config";
-import { todayISO, VISIT_TYPES } from "../../utils/dashboard";
+import { todayISO, VISIT_TYPES, PATIENT_STATUS } from "../../utils/dashboard";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
 import {
@@ -205,6 +205,7 @@ export default function BookingPage() {
       doctor: "",
       appointment_date: "",
       appointment_time: "",
+      patient_status: "",
       visit_type: "",
       message: "",
     }),
@@ -227,6 +228,7 @@ export default function BookingPage() {
         doctor: Yup.string().required(t("booking.errDoctor")),
         appointment_date: Yup.string().required(t("booking.errDate")),
         appointment_time: Yup.string().required(t("booking.errTime")),
+        patient_status: Yup.string().required(t("booking.errPatientStatus")),
         visit_type: Yup.string().required(t("booking.errVisitType")),
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,6 +245,7 @@ export default function BookingPage() {
         doctor: values.doctor,
         appointment_date: values.appointment_date,
         appointment_time: values.appointment_time,
+        patient_status: values.patient_status,
         visit_type: values.visit_type,
       };
       if (values.email.trim()) payload.email = values.email.trim();
@@ -395,6 +398,13 @@ export default function BookingPage() {
                         </SelectField>
                         <DayPicker doctors={doctors} />
                         <TimeSlots doctors={doctors} refreshKey={refreshKey} />
+                        <Shell name="patient_status" label={t("booking.patientStatus")} required full>
+                          <ChipGroup
+                            options={PATIENT_STATUS.map((v) => ({ key: v.key, label: t(`booking.ps_${v.key}`) }))}
+                            value={values.patient_status}
+                            onToggle={(key) => setFieldValue("patient_status", key)}
+                          />
+                        </Shell>
                         <Shell name="visit_type" label={t("booking.visitType")} required hint={t("booking.visitTypeHint")} full>
                           <ChipGroup
                             options={VISIT_TYPES.map((v) => ({ key: v.key, label: t(`booking.vt_${v.key}`) }))}

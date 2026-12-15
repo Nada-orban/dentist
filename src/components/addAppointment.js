@@ -3,7 +3,7 @@ import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import API_URL from "../pages/api/config";
-import { todayISO, fmtTime, VISIT_TYPES } from "../utils/dashboard";
+import { todayISO, fmtTime, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
 import {
   FormModal,
   FormBody,
@@ -31,6 +31,7 @@ const initialValues = {
   doctor: "",
   appointment_date: todayISO(),
   appointment_time: "",
+  patient_status: "",
   visit_type: "",
   message: "",
 };
@@ -146,6 +147,7 @@ function AddAppointment({ onClose, onSaved }) {
         appointment_date: values.appointment_date,
         appointment_time: values.appointment_time,
         message: values.message.trim() || null,
+        patient_status: values.patient_status,
         visit_type: values.visit_type,
       };
       if (values.age !== "") payload.age = Number(values.age);
@@ -214,6 +216,13 @@ function AddAppointment({ onClose, onSaved }) {
                 }}
               />
               <TimeSlots doctors={doctors} />
+              <Shell name="patient_status" label="New or existing patient" hint="Optional" full>
+                <ChipGroup
+                  options={PATIENT_STATUS}
+                  value={values.patient_status}
+                  onToggle={(key) => setFieldValue("patient_status", values.patient_status === key ? "" : key)}
+                />
+              </Shell>
               <Shell name="visit_type" label="Type of visit" hint="Optional" full>
                 <ChipGroup
                   options={VISIT_TYPES}

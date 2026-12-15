@@ -56,10 +56,22 @@ export const DAYS_SHORT = [
 
 // What the patient is coming for. The keys are what the server stores.
 export const VISIT_TYPES = [
-  { key: "annual_checkup", label: "Annual check-up" },
-  { key: "follow_up", label: "Return visit" },
+  { key: "wisdom_teeth", label: "Consultation for wisdom teeth" },
+  { key: "annual_checkup", label: "Check Up and Cleaning" },
+  { key: "orthodontics", label: "Consultation for Orthodontics (Invisalign)" },
+  { key: "new_patient_exam", label: "New Patient Exam, X-rays and Cleaning" },
+  { key: "emergency", label: "Emergency Limited Exam" },
+  { key: "follow_up", label: "Return Visit" },
+];
+export const PATIENT_STATUS = [
+  { key: "new", label: "New patient" },
+  { key: "existing", label: "Existing patient" },
+];
+// No longer offered, but appointments booked with these before still show their name.
+export const OLD_VISIT_TYPES = [
   { key: "cavity", label: "Cavity" },
   { key: "pain", label: "Pain" },
   { key: "other", label: "Other" },
 ];
-export const visitLabel = (key) => VISIT_TYPES.find((v) => v.key === key)?.label || "";
+export const visitLabel = (key) => [...VISIT_TYPES, ...OLD_VISIT_TYPES].find((v) => v.key === key)?.label || "";
+export const patientLabel = (key) => PATIENT_STATUS.find((v) => v.key === key)?.label || "";
