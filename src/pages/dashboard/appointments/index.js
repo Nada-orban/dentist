@@ -104,13 +104,13 @@ function Appointments() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-primary-color px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary-color px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-dark-primary-color sm:w-auto"
         >
           <FaPlus size={11} /> Add Appointment
         </button>
       </PageHeader>
 
-      <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="mb-5 flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-sm sm:mb-6 sm:gap-4 sm:p-4 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full md:w-80">
           <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-main-color/40" size={13} />
           <input
@@ -121,13 +121,13 @@ function Appointments() {
             className="w-full rounded-full border border-main-color/15 bg-cream py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary-color focus:ring-2 focus:ring-primary-color/30"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
           {FILTERS.map((f) => (
             <button
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors ${
                 filter === f.key
                   ? "bg-main-color text-white"
                   : "bg-main-color/5 text-main-color hover:bg-main-color/10"
@@ -154,9 +154,9 @@ function Appointments() {
             return (
               <div
                 key={reservation.id}
-                className="flex items-stretch gap-4 rounded-2xl bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+                className="relative flex items-stretch gap-3 rounded-2xl bg-white p-3 shadow-sm transition-shadow hover:shadow-md sm:gap-4 sm:p-4"
               >
-                <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-main-color py-3 text-white">
+                <div className="flex w-14 shrink-0 flex-col items-center justify-center self-start rounded-xl bg-main-color py-3 text-white sm:w-16">
                   <span className="text-[10px] uppercase tracking-wider text-white/70">{weekday}</span>
                   <span className="font-display text-2xl leading-none">{day}</span>
                   <span className="text-[10px] uppercase tracking-wider text-white/70">{month}</span>
@@ -167,20 +167,20 @@ function Appointments() {
                     pathname: `/dashboard/appointments/${reservation.id}`,
                     query: { reservationId: `${reservation.id}` },
                   }}
-                  className="min-w-0 flex-1 text-main-color no-underline"
+                  className="min-w-0 flex-1 pr-8 text-main-color no-underline sm:pr-0"
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <h3 className="mb-0 truncate font-display text-xl">{reservation.full_name}</h3>
+                    <h3 className="mb-0 break-words font-display text-lg leading-tight sm:text-xl">{reservation.full_name}</h3>
                     <span className={`rounded-full px-3 py-0.5 text-xs font-medium ${STATUS_STYLE[status]}`}>
                       {STATUS_LABEL[status]}
                     </span>
                   </div>
-                  <p className="mb-1 flex items-center gap-2 text-sm text-main-color/70">
+                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/70">
                     <FaRegClock className="text-primary-color" size={12} />
                     {fmtTime(reservation.appointment_time)}
                     {doctor?.full_name && <span>· Dr. {doctor.full_name.replace(/^dr\.?\s+/i, "")}</span>}
                   </p>
-                  <p className="mb-1 flex items-center gap-2 text-sm text-main-color/70">
+                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/70">
                     <FaPhoneAlt className="text-primary-color" size={11} />
                     {reservation.phone}
                     {reservation.age ? <span>· {reservation.age} yrs</span> : null}
@@ -191,12 +191,12 @@ function Appointments() {
                     </p>
                   )}
                   {(reservation.visit_type || reservation.patient_status) && (
-                    <span className="mt-2 inline-block rounded-full bg-primary-color/15 px-3 py-0.5 text-xs font-medium text-dark-primary-color">
+                    <span className="mt-2 inline-block max-w-full rounded-full bg-primary-color/15 px-3 py-1 text-xs font-medium leading-snug text-dark-primary-color">
                       {[patientLabel(reservation.patient_status), visitLabel(reservation.visit_type)].filter(Boolean).join(" · ")}
                     </span>
                   )}
                   {reservation.message && (
-                    <p className="mb-0 mt-2 truncate rounded-lg bg-cream px-3 py-1.5 text-sm text-main-color/70">
+                    <p className="mb-0 mt-2 line-clamp-2 break-words rounded-lg bg-cream px-3 py-1.5 text-sm text-main-color/70">
                       {reservation.message}
                     </p>
                   )}
@@ -206,7 +206,7 @@ function Appointments() {
                   type="button"
                   aria-label={`Delete appointment for ${reservation.full_name}`}
                   onClick={() => handleDeleteClick(reservation)}
-                  className="h-9 w-9 shrink-0 self-start rounded-full text-main-color/40 transition-colors hover:bg-red-50 hover:text-red-500"
+                  className="absolute right-2 top-2 h-9 w-9 shrink-0 rounded-full text-main-color/40 transition-colors hover:bg-red-50 hover:text-red-500 sm:static sm:self-start"
                 >
                   <FaTrashAlt className="mx-auto" size={14} />
                 </button>
