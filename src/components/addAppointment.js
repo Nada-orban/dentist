@@ -115,7 +115,8 @@ const TimeSlots = ({ doctors }) => {
 };
 
 // onClose: close the pop-up. onSaved(appointment): called after a successful save.
-function AddAppointment({ onClose, onSaved }) {
+// initial: values to start with, e.g. { doctor, appointment_date, appointment_time } when booking a free spot.
+function AddAppointment({ onClose, onSaved, initial = {} }) {
   const [doctors, setDoctors] = useState([]);
   const [error, setError] = useState("");
 
@@ -168,7 +169,7 @@ function AddAppointment({ onClose, onSaved }) {
       subtitle="Book a visit for a patient. Fields marked * are required."
       onClose={onClose}
     >
-      <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+      <Formik initialValues={{ ...initialValues, ...initial }} validationSchema={validationSchema} onSubmit={handleSubmit}>
         {({ isSubmitting, setFieldValue, values }) => (
           <Form className="flex min-h-0 flex-1 flex-col">
             <FormBody>

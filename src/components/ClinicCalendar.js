@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { Dialog } from "@headlessui/react";
+import AddAppointment from "./addAppointment";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import API_URL from "../pages/api/config";
 import { fmtTime, visitLabel, hourRange } from "../utils/dashboard";
@@ -23,6 +25,7 @@ export default function ClinicCalendar() {
   const [error, setError] = useState("");
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [selected, setSelected] = useState(() => iso(new Date()));
+  const [slot, setSlot] = useState(null); // a free spot staff clicked: { doctor, date, time }
 
   useEffect(() => {
     const headers = { Authorization: localStorage.getItem("Token1") };
@@ -48,6 +51,8 @@ export default function ClinicCalendar() {
   const endList = doctors.map((d) => d.end_time).filter(Boolean).sort();
   const hours = hourRange(startList[0], endList[endList.length - 1]);
 
+  // A free hour that has already passed can't be booked.
+  const isPast = (dateIso, h) => new Date(`${dateIso}T${String(h).padStart(2, "0")}:00:00`) < new Date();
   const dayAppointments = appointments.filter((a) => a.appointment_date === selected);
   const countOn = (key) => appointments.filter((a) => a.appointment_date === key).length;
   const cellFor = (doc, h) => {
@@ -130,7 +135,20 @@ export default function ClinicCalendar() {
                     if (!inHours) return <div key={doc.id} className="min-h-[44px] rounded-lg bg-main-color/5" title="Not working" />;
                     if (!booked.length)
                       return (
-                        <div key={doc.id} className="flex min-h-[44px] items-center justify-center rounded-lg border border-dashed border-main-color/15 text-xs text-main-color/40">Free</div>
+                        isPast(selected, h) ? (
+                          <div key={doc.id} className="flex min-h-[44px] items-center justify-center rounded-lg border border-dashed border-main-color/10 text-xs text-main-color/25">Free</div>
+                        ) : (
+                          <button
+                            key={doc.id}
+                            type="button"
+                            onClick={() => setSlot({ doctor: String(doc.id), date: selected, time: `${String(h).padStart(2, "0")}:00` })}
+                            title="Add an appointment here"
+                            className="group flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-main-color/15 text-xs text-main-color/40 transition-colors hover:border-primary-color hover:bg-primary-color/10 hover:text-dark-primary-color"
+                          >
+                            <span className="group-hover:hidden">Free</span>
+                            <span className="hidden font-medium group-hover:inline">+ Add</span>
+                          </button>
+                        )
                       );
                     return (
                       <div key={doc.id} className="flex min-h-[44px] flex-col justify-center rounded-lg bg-primary-color px-2.5 py-1.5 text-white">
@@ -152,9 +170,22 @@ export default function ClinicCalendar() {
               ))}
             </div>
           </div>
-          <p className="mb-0 mt-3 text-xs text-main-color/50">Gold = booked · dashed = free · grey = not working</p>
+          <p className="mb-0 mt-3 text-xs text-main-color/50">Gold = booked · dashed = free (click to add an appointment) · grey = not working</p>
         </>
       )}
+
+      <Dialog open={Boolean(slot)} onClose={() => setSlot(null)} className="relative z-50">
+        {slot && (
+          <AddAppointment
+            initial={{ doctor: slot.doctor, appointment_date: slot.date, appointment_time: slot.time }}
+            onClose={() => setSlot(null)}
+            onSaved={(appointment) => {
+              setAppointments((list) => [...list, appointment]);
+              setSlot(null);
+            }}
+          />
+        )}
+      </Dialog>
     </section>
   );
 }
