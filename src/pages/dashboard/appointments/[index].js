@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { FaArrowLeft, FaPen } from "react-icons/fa";
 import DashboardLayout from "../../../components/DashboardLayout";
 import API_URL from "../../api/config";
-import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL, VISIT_TYPES, OLD_VISIT_TYPES, PATIENT_STATUS, visitLabel, patientLabel } from "../../../utils/dashboard";
+import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL, VISIT_TYPES, OLD_VISIT_TYPES, PATIENT_STATUS, visitLabel, patientLabel, patientWarning } from "../../../utils/dashboard";
 
 const domain = `${API_URL}`;
 const singleReservstionUrl = `${domain}/api/reservation/appointments/`;
@@ -146,6 +146,11 @@ function Appointment() {
                 </dd>
               </div>
             ))}
+            {patientWarning(reservationData) && (
+              <div className="sm:col-span-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                ⚠ {patientWarning(reservationData)}
+              </div>
+            )}
             <div className="sm:col-span-2">
               <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">New or existing patient</dt>
               <dd className="mb-0">

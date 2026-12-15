@@ -88,3 +88,13 @@ export const hourRange = (start, end, defStart = "09:00", defEnd = "17:00") => {
   for (let h = from; h + 1 <= to; h++) hours.push(h);
   return hours;
 };
+
+// Warns staff when the patient's answer and the patient list disagree (needs the server's in_patient_records flag).
+export const patientWarning = (a) => {
+  if (!a || typeof a.in_patient_records !== "boolean") return "";
+  if (a.patient_status === "existing" && !a.in_patient_records)
+    return "Chose “Existing patient”, but this phone number is not in your patient records. Please check.";
+  if (a.patient_status === "new" && a.in_patient_records)
+    return "Chose “New patient”, but this phone number is already in your patient records. Please check.";
+  return "";
+};
