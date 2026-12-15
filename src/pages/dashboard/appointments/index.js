@@ -14,6 +14,7 @@ import {
   byDateTime,
   STATUS_STYLE,
   STATUS_LABEL,
+  visitLabel,
 } from "../../../utils/dashboard";
 
 const domain = `${API_URL}`;
@@ -182,6 +183,11 @@ function Appointments() {
                     {reservation.phone}
                     {reservation.age ? <span>· {reservation.age} yrs</span> : null}
                   </p>
+                  {reservation.visit_type && (
+                    <span className="mt-2 inline-block rounded-full bg-primary-color/15 px-3 py-0.5 text-xs font-medium text-dark-primary-color">
+                      {visitLabel(reservation.visit_type)}
+                    </span>
+                  )}
                   {reservation.message && (
                     <p className="mb-0 mt-2 truncate rounded-lg bg-cream px-3 py-1.5 text-sm text-main-color/70">
                       {reservation.message}

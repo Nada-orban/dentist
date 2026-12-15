@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 import { FaCheck, FaRegCalendarAlt, FaRegClock, FaUserMd } from "react-icons/fa";
 import API_URL from "../api/config";
-import { todayISO } from "../../utils/dashboard";
+import { todayISO, VISIT_TYPES } from "../../utils/dashboard";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
 import {
@@ -16,6 +18,7 @@ import {
   TextAreaField,
   ChipGroup,
   Shell,
+  inputClass,
   apiErrorText,
 } from "../../components/FormKit";
 
@@ -48,6 +51,64 @@ const makeSlots = (start, end, stepMinutes = 60) => {
 const nowHHMM = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+// The next 4 weeks of days this doctor works on (todayISO is a "YYYY-MM-DD" string).
+const availableDates = (doctor, count = 28) => {
+  if (!doctor || !doctor.available_days || doctor.available_days.length === 0) return [];
+  const days = [];
+  const start = new Date(`${todayISO()}T00:00:00`);
+  for (let i = 0; i < count; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    if (doctor.available_days.includes(WEEKDAYS[d.getDay()])) days.push(d);
+  }
+  return days;
+};
+const isoOf = (d) => d.toLocaleDateString("en-CA");
+
+// Same date box as before, but the days the doctor doesn't work are greyed out and can't be picked.
+const DayPicker = ({ doctors }) => {
+  const { t } = useT();
+  const { values, setFieldValue } = useFormikContext();
+  const doctor = doctors.find((d) => String(d.id) === String(values.doctor));
+  const pickerRef = useRef(null);
+  const worksOn = (d) => !!doctor?.available_days?.includes(WEEKDAYS[d.getDay()]);
+
+  return (
+    <Shell name="appointment_date" label={t("booking.date")} required>
+      <div className="relative">
+      <DatePicker
+        ref={pickerRef}
+        id="appointment_date"
+        selected={values.appointment_date ? new Date(`${values.appointment_date}T00:00:00`) : null}
+        onChange={(d) => {
+          setFieldValue("appointment_date", d ? isoOf(d) : "");
+          setFieldValue("appointment_time", "");
+        }}
+        filterDate={worksOn}
+        minDate={new Date()}
+        disabled={!doctor}
+        placeholderText={doctor ? t("booking.date") : t("booking.pickDoctorFirst")}
+        dateFormat="yyyy-MM-dd"
+        autoComplete="off"
+        wrapperClassName="block w-full"
+        className={`${inputClass} pe-10`}
+      />
+      <button
+        type="button"
+        aria-label={t("booking.date")}
+        disabled={!doctor}
+        onClick={() => pickerRef.current?.setOpen(true)}
+        className={`absolute end-3 top-1/2 -translate-y-1/2 p-1 text-main-color/50 transition-colors ${
+          doctor ? "cursor-pointer hover:text-primary-color" : "cursor-not-allowed"
+        }`}
+      >
+        <FaRegCalendarAlt size={15} />
+      </button>
+      </div>
+    </Shell>
+  );
 };
 
 // Free-time picker: needs the chosen doctor and date.
@@ -142,8 +203,9 @@ export default function BookingPage() {
       age: "",
       email: "",
       doctor: "",
-      appointment_date: todayISO(),
+      appointment_date: "",
       appointment_time: "",
+      visit_type: "",
       message: "",
     }),
     []
@@ -165,6 +227,7 @@ export default function BookingPage() {
         doctor: Yup.string().required(t("booking.errDoctor")),
         appointment_date: Yup.string().required(t("booking.errDate")),
         appointment_time: Yup.string().required(t("booking.errTime")),
+        visit_type: Yup.string().required(t("booking.errVisitType")),
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isArabic]
@@ -180,6 +243,7 @@ export default function BookingPage() {
         doctor: values.doctor,
         appointment_date: values.appointment_date,
         appointment_time: values.appointment_time,
+        visit_type: values.visit_type,
       };
       if (values.email.trim()) payload.email = values.email.trim();
       if (values.message.trim()) payload.message = values.message.trim();
@@ -244,6 +308,12 @@ export default function BookingPage() {
                     <FaRegClock className="shrink-0 text-primary-color" />
                     {formatTime(`${done.appointment_time}:00`)}
                   </li>
+                  {done.visit_type && (
+                    <li className="flex items-center gap-3">
+                      <FaCheck className="shrink-0 text-primary-color" />
+                      {t(`booking.vt_${done.visit_type}`)}
+                    </li>
+                  )}
                 </ul>
                 <p className="mb-8 text-sm text-main-color/50">{t("booking.doneHint")}</p>
                 <div className="flex flex-wrap justify-center gap-3">
@@ -266,7 +336,7 @@ export default function BookingPage() {
               <>
                 <p className="mb-6 text-sm text-main-color/60">{t("booking.required")}</p>
                 <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
-                  {({ isSubmitting, setFieldValue }) => (
+                  {({ isSubmitting, setFieldValue, values }) => (
                     <Form noValidate>
                       <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
                         <SectionTitle>{t("booking.patient")}</SectionTitle>
@@ -311,6 +381,9 @@ export default function BookingPage() {
                           onChange={(e) => {
                             setFieldValue("doctor", e.target.value);
                             setFieldValue("appointment_time", "");
+                            // Start on the first day this doctor works.
+                            const first = availableDates(doctors.find((d) => String(d.id) === e.target.value))[0];
+                            setFieldValue("appointment_date", first ? isoOf(first) : "");
                           }}
                         >
                           <option value="">{t("booking.selectDoctor")}</option>
@@ -320,18 +393,15 @@ export default function BookingPage() {
                             </option>
                           ))}
                         </SelectField>
-                        <TextField
-                          name="appointment_date"
-                          label={t("booking.date")}
-                          type="date"
-                          min={todayISO()}
-                          required
-                          onChange={(e) => {
-                            setFieldValue("appointment_date", e.target.value);
-                            setFieldValue("appointment_time", "");
-                          }}
-                        />
+                        <DayPicker doctors={doctors} />
                         <TimeSlots doctors={doctors} refreshKey={refreshKey} />
+                        <Shell name="visit_type" label={t("booking.visitType")} required hint={t("booking.visitTypeHint")} full>
+                          <ChipGroup
+                            options={VISIT_TYPES.map((v) => ({ key: v.key, label: t(`booking.vt_${v.key}`) }))}
+                            value={values.visit_type}
+                            onToggle={(key) => setFieldValue("visit_type", key)}
+                          />
+                        </Shell>
                         <TextAreaField
                           name="message"
                           label={t("booking.reason")}

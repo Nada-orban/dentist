@@ -13,6 +13,7 @@ import {
   byDateTime,
   STATUS_STYLE,
   STATUS_LABEL,
+  visitLabel,
 } from "../../utils/dashboard";
 
 const domain = `${API_URL}`;
@@ -48,7 +49,7 @@ const AppointmentRow = ({ a }) => {
       <div className="min-w-0 flex-1">
         <p className="mb-0 truncate font-medium">{a.full_name}</p>
         <p className="mb-0 truncate text-sm text-main-color/60">
-          {a.message || "No notes"}
+          {[visitLabel(a.visit_type), a.message].filter(Boolean).join(" · ") || "No notes"}
         </p>
       </div>
       <div className="shrink-0 text-right">

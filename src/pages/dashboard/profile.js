@@ -18,7 +18,7 @@ import {
 } from "react-icons/fa";
 import DashboardLayout from "../../components/DashboardLayout";
 import { FormModal, ChipGroup, inputClass, apiErrorText } from "../../components/FormKit";
-import { fmtTime, DAYS_SHORT, byDateTime } from "../../utils/dashboard";
+import { fmtTime, DAYS_SHORT, byDateTime, visitLabel } from "../../utils/dashboard";
 import API_URL from "../api/config";
 
 const auth = () => ({ headers: { Authorization: localStorage.getItem("Token1") } });
@@ -424,7 +424,16 @@ function Profile() {
                         className={`rounded-xl px-3 py-2.5 text-center text-sm ${booked.length ? "bg-main-color text-white" : "bg-cream text-main-color/70"}`}
                       >
                         <div>{hourLabel(h)}</div>
-                        {booked.length > 0 && <div className="mt-0.5 truncate text-[11px] text-white/70">{booked.map((b) => b.full_name).join(", ")}</div>}
+                        {booked.map((b) => (
+                          <div key={b.id} className="mt-1 text-left">
+                            <div className="truncate text-xs font-medium">{b.full_name}</div>
+                            {(b.visit_type || b.message) && (
+                              <div className="text-[11px] leading-snug text-white/80">
+                                {[visitLabel(b.visit_type), b.message].filter(Boolean).join(" · ")}
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     );
                   })}

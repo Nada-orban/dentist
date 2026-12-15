@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { FaArrowLeft, FaPen } from "react-icons/fa";
 import DashboardLayout from "../../../components/DashboardLayout";
 import API_URL from "../../api/config";
-import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL } from "../../../utils/dashboard";
+import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL, VISIT_TYPES, visitLabel } from "../../../utils/dashboard";
 
 const domain = `${API_URL}`;
 const singleReservstionUrl = `${domain}/api/reservation/appointments/`;
@@ -54,6 +54,7 @@ function Appointment() {
       appointment_date: reservationData.appointment_date || "",
       appointment_time: reservationData.appointment_time || "",
       email: reservationData.email || "",
+      visit_type: reservationData.visit_type || "",
       message: reservationData.message || "",
     });
     setError("");
@@ -144,6 +145,25 @@ function Appointment() {
                 </dd>
               </div>
             ))}
+            <div className="sm:col-span-2">
+              <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">Type of visit</dt>
+              <dd className="mb-0">
+                {editMode ? (
+                  <select
+                    value={edit.visit_type}
+                    onChange={(e) => setEdit({ ...edit, visit_type: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">Not set</option>
+                    {VISIT_TYPES.map((v) => (
+                      <option key={v.key} value={v.key}>{v.label}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-main-color">{visitLabel(reservationData.visit_type) || "—"}</span>
+                )}
+              </dd>
+            </div>
             <div className="sm:col-span-2">
               <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">Message</dt>
               <dd className="mb-0">

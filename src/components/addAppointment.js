@@ -3,7 +3,7 @@ import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import API_URL from "../pages/api/config";
-import { todayISO, fmtTime } from "../utils/dashboard";
+import { todayISO, fmtTime, VISIT_TYPES } from "../utils/dashboard";
 import {
   FormModal,
   FormBody,
@@ -31,6 +31,7 @@ const initialValues = {
   doctor: "",
   appointment_date: todayISO(),
   appointment_time: "",
+  visit_type: "",
   message: "",
 };
 
@@ -145,6 +146,7 @@ function AddAppointment({ onClose, onSaved }) {
         appointment_date: values.appointment_date,
         appointment_time: values.appointment_time,
         message: values.message.trim() || null,
+        visit_type: values.visit_type,
       };
       if (values.age !== "") payload.age = Number(values.age);
       if (values.email.trim()) payload.email = values.email.trim();
@@ -174,7 +176,7 @@ function AddAppointment({ onClose, onSaved }) {
       onClose={onClose}
     >
       <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
-        {({ isSubmitting, setFieldValue }) => (
+        {({ isSubmitting, setFieldValue, values }) => (
           <Form className="flex min-h-0 flex-1 flex-col">
             <FormBody>
               <SectionTitle>Patient</SectionTitle>
@@ -212,7 +214,14 @@ function AddAppointment({ onClose, onSaved }) {
                 }}
               />
               <TimeSlots doctors={doctors} />
-              <TextAreaField name="message" label="Reason for the visit" hint="Optional" />
+              <Shell name="visit_type" label="Type of visit" hint="Optional" full>
+                <ChipGroup
+                  options={VISIT_TYPES}
+                  value={values.visit_type}
+                  onToggle={(key) => setFieldValue("visit_type", values.visit_type === key ? "" : key)}
+                />
+              </Shell>
+              <TextAreaField name="message" label="Details" hint="Optional" />
             </FormBody>
             <FormFooter
               onCancel={onClose}

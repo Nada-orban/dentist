@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import API_URL from "../pages/api/config";
-import { fmtTime } from "../utils/dashboard";
+import { fmtTime, visitLabel } from "../utils/dashboard";
 
 // Staff only: every doctor's day at a glance. Rows are hours, columns are doctors.
 const iso = (d) => d.toLocaleDateString("en-CA");
@@ -140,9 +140,14 @@ export default function ClinicCalendar() {
                     return (
                       <div key={doc.id} className="flex min-h-[44px] flex-col justify-center rounded-lg bg-primary-color px-2.5 py-1.5 text-white">
                         {booked.map((b) => (
-                          <span key={b.id} className="truncate text-xs font-medium" title={`${b.full_name} · ${fmtTime(b.appointment_time)}${b.message ? ` · ${b.message}` : ""}`}>
+                          <span key={b.id} className="block text-xs font-medium" title={`${b.full_name} · ${fmtTime(b.appointment_time)}${b.visit_type ? ` · ${visitLabel(b.visit_type)}` : ""}${b.message ? ` · ${b.message}` : ""}`}>
                             {b.full_name}
                             <span className="ml-1 font-normal text-white/70">{fmtTime(b.appointment_time)}</span>
+                            {(b.visit_type || b.message) && (
+                              <span className="block whitespace-normal text-[10px] font-normal leading-snug text-white/85">
+                                {[visitLabel(b.visit_type), b.message].filter(Boolean).join(" · ")}
+                              </span>
+                            )}
                           </span>
                         ))}
                       </div>

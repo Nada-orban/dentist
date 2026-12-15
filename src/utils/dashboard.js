@@ -53,3 +53,13 @@ export const DAYS_SHORT = [
   "Saturday",
   "Sunday",
 ].map((key) => ({ key, label: key.slice(0, 3) }));
+
+// What the patient is coming for. The keys are what the server stores.
+export const VISIT_TYPES = [
+  { key: "annual_checkup", label: "Annual check-up" },
+  { key: "follow_up", label: "Return visit" },
+  { key: "cavity", label: "Cavity" },
+  { key: "pain", label: "Pain" },
+  { key: "other", label: "Other" },
+];
+export const visitLabel = (key) => VISIT_TYPES.find((v) => v.key === key)?.label || "";
