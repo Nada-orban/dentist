@@ -65,17 +65,17 @@ export default function ClinicCalendar() {
   };
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-4 flex flex-col gap-1 border-b border-main-color/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow mb-1">Clinic calendar</p>
-          <h2 className="mb-0 text-2xl text-main-color">All doctors, all appointments</h2>
+          <h2 className="mb-0 text-xl text-main-color sm:text-2xl">All doctors, all appointments</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
           <button type="button" aria-label="Previous week" onClick={() => setWeekStart(addDays(weekStart, -7))} className="rounded-full p-2.5 text-main-color/50 hover:bg-cream hover:text-main-color">
             <FaChevronLeft size={12} />
           </button>
-          <span className="min-w-[8.5rem] text-center font-medium text-main-color">{monthLabel}</span>
+          <span className="min-w-[8.5rem] flex-1 text-center font-medium text-main-color sm:flex-none">{monthLabel}</span>
           <button type="button" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))} className="rounded-full p-2.5 text-main-color/50 hover:bg-cream hover:text-main-color">
             <FaChevronRight size={12} />
           </button>
@@ -100,11 +100,12 @@ export default function ClinicCalendar() {
                   key={key}
                   type="button"
                   onClick={() => setSelected(key)}
-                  className={`flex flex-col items-center rounded-xl py-3 transition-colors ${active ? "bg-main-color text-white" : "bg-cream/60 text-main-color hover:bg-cream"}`}
+                  className={`flex flex-col items-center rounded-xl py-2.5 transition-colors sm:py-3 ${active ? "bg-main-color text-white" : "bg-cream/60 text-main-color hover:bg-cream"}`}
                 >
-                  <span className="text-lg font-semibold">{d.getDate()}</span>
-                  <span className="text-[11px]">{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
-                  <span className={`mt-1 text-[10px] ${count ? "text-primary-color" : "opacity-0"}`}>{count || 0} appt{count === 1 ? "" : "s"}</span>
+                  <span className="text-base font-semibold sm:text-lg">{d.getDate()}</span>
+                  <span className="text-[10px] sm:text-[11px]">{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
+                  <span className={`mt-1 hidden text-[10px] sm:block ${count ? "text-primary-color" : "opacity-0"}`}>{count || 0} appt{count === 1 ? "" : "s"}</span>
+                  <span className={`mt-1 h-1.5 w-1.5 rounded-full sm:hidden ${count ? "bg-primary-color" : "bg-transparent"}`} />
                 </button>
               );
             })}
@@ -115,7 +116,67 @@ export default function ClinicCalendar() {
             <span className="ml-2 font-normal text-main-color/50">· {dayAppointments.length} appointment{dayAppointments.length === 1 ? "" : "s"}</span>
           </p>
 
-          <div className="overflow-x-auto">
+          {/* Phone: one card per doctor, a simple list of hours */}
+          <div className="flex flex-col gap-4 sm:hidden">
+            {doctors.map((doc) => {
+              const rows = hours.map((h) => ({ h, ...cellFor(doc, h) })).filter((r) => r.inHours);
+              const bookedCount = rows.filter((r) => r.booked.length).length;
+              return (
+                <div key={doc.id} className="overflow-hidden rounded-xl border border-main-color/10">
+                  <div className="flex items-center gap-3 bg-cream px-3 py-2.5">
+                    {doc.profile_image ? (
+                      <img src={doc.profile_image} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover object-top" />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm text-primary-color">{doc.full_name?.charAt(0)}</span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="mb-0 truncate text-sm font-medium text-main-color">Dr. {doc.full_name.replace(/^dr\.?\s+/i, "")}</p>
+                      <p className="mb-0 text-[11px] text-main-color/50">
+                        {rows.length ? `${bookedCount} booked · ${rows.length - bookedCount} free` : "Not working today"}
+                      </p>
+                    </div>
+                  </div>
+                  {rows.length > 0 && (
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-2.5">
+                      {rows.map(({ h, booked }) => (
+                        <li key={h} className="flex items-stretch gap-2">
+                          <span className="flex w-[4.75rem] shrink-0 items-center justify-center rounded-lg bg-main-color px-1 py-2 text-[11px] font-medium text-white">
+                            {slotLabel(h)}
+                          </span>
+                          {booked.length ? (
+                            <div className="min-w-0 flex-1 rounded-lg bg-primary-color px-3 py-2 text-white">
+                              {booked.map((b) => (
+                                <div key={b.id}>
+                                  <p className="mb-0 truncate text-sm font-medium">{b.full_name}</p>
+                                  {(b.visit_type || b.message) && (
+                                    <p className="mb-0 text-[11px] leading-snug text-white/85">
+                                      {[visitLabel(b.visit_type), b.message].filter(Boolean).join(" · ")}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : isPast(selected, h) ? (
+                            <span className="flex min-w-0 flex-1 items-center justify-center rounded-lg border border-dashed border-main-color/10 text-xs text-main-color/25">Free</span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setSlot({ doctor: String(doc.id), date: selected, time: h })}
+                              className="flex min-w-0 flex-1 items-center justify-center rounded-lg border border-dashed border-primary-color/40 py-2 text-xs font-medium text-dark-primary-color active:bg-primary-color/10"
+                            >
+                              + Add appointment
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto sm:block">
             <div className="grid min-w-[520px] gap-1.5" style={{ gridTemplateColumns: `88px repeat(${doctors.length}, minmax(130px, 1fr))` }}>
               <div />
               {doctors.map((doc) => (
