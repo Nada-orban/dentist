@@ -8,7 +8,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaCheck, FaRegCalendarAlt, FaRegClock, FaUserMd } from "react-icons/fa";
 import API_URL from "../api/config";
-import { todayISO, VISIT_TYPES, PATIENT_STATUS } from "../../utils/dashboard";
+import { todayISO, hourRange, VISIT_TYPES, PATIENT_STATUS } from "../../utils/dashboard";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
 import {
@@ -35,18 +35,8 @@ const normalizeDigits = (text) =>
     .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
     .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 
-// "09:00", "10:00"... between the doctor's start and end time.
-const makeSlots = (start, end, stepMinutes = 60) => {
-  const toMin = (time) => {
-    const [h, m] = time.split(":");
-    return Number(h) * 60 + Number(m);
-  };
-  const out = [];
-  for (let m = toMin(start || "09:00"); m < toMin(end || "17:00"); m += stepMinutes) {
-    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-  }
-  return out;
-};
+// "09:00", "10:00"... every hour on the hour, between the doctor's start and end time.
+const makeSlots = (start, end) => hourRange(start, end).map((h) => `${String(h).padStart(2, "0")}:00`);
 
 const nowHHMM = () => {
   const d = new Date();

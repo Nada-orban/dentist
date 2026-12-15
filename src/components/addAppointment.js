@@ -3,7 +3,7 @@ import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import API_URL from "../pages/api/config";
-import { todayISO, fmtTime, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
+import { todayISO, fmtTime, hourRange, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
 import {
   FormModal,
   FormBody,
@@ -47,17 +47,8 @@ const validationSchema = Yup.object({
 });
 
 // "09:00", "10:00"... between the doctor's start and end time.
-const makeSlots = (start, end, stepMinutes = 60) => {
-  const toMin = (t) => {
-    const [h, m] = t.split(":");
-    return Number(h) * 60 + Number(m);
-  };
-  const out = [];
-  for (let t = toMin(start || "09:00"); t < toMin(end || "17:00"); t += stepMinutes) {
-    out.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`);
-  }
-  return out;
-};
+// Every hour on the hour, between the doctor's start and end time.
+const makeSlots = (start, end) => hourRange(start, end).map((h) => `${String(h).padStart(2, "0")}:00`);
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 

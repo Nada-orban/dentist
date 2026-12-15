@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import API_URL from "../pages/api/config";
-import { fmtTime, visitLabel } from "../utils/dashboard";
+import { fmtTime, visitLabel, hourRange } from "../utils/dashboard";
 
 // Staff only: every doctor's day at a glance. Rows are hours, columns are doctors.
 const iso = (d) => d.toLocaleDateString("en-CA");
@@ -43,21 +43,16 @@ export default function ClinicCalendar() {
   const dayName = WEEKDAY_NAMES[(selectedDate.getDay() + 6) % 7];
   const monthLabel = weekDays[3].toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
-  // Hours shown: from the earliest doctor start to the latest doctor end.
-  const starts = doctors.map((d) => hourOf(d.start_time)).filter((h) => !Number.isNaN(h));
-  const ends = doctors.map((d) => hourOf(d.end_time)).filter((h) => !Number.isNaN(h));
-  const startH = starts.length ? Math.min(...starts) : 9;
-  const endH = ends.length ? Math.max(...ends) : 17;
-  const hours = [];
-  for (let h = startH; h < Math.max(endH, startH + 1); h++) hours.push(h);
+  // Hours shown: from the earliest doctor start to the latest doctor end, on the hour.
+  const startList = doctors.map((d) => d.start_time).filter(Boolean).sort();
+  const endList = doctors.map((d) => d.end_time).filter(Boolean).sort();
+  const hours = hourRange(startList[0], endList[endList.length - 1]);
 
   const dayAppointments = appointments.filter((a) => a.appointment_date === selected);
   const countOn = (key) => appointments.filter((a) => a.appointment_date === key).length;
   const cellFor = (doc, h) => {
     const works = (doc.available_days || []).includes(dayName);
-    const from = hourOf(doc.start_time);
-    const to = hourOf(doc.end_time);
-    const inHours = works && (Number.isNaN(from) || h >= from) && (Number.isNaN(to) || h < to);
+    const inHours = works && hourRange(doc.start_time, doc.end_time).includes(h);
     const booked = dayAppointments.filter((a) => a.doctor === doc.id && hourOf(a.appointment_time) === h);
     return { inHours, booked };
   };

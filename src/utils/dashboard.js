@@ -75,3 +75,16 @@ export const OLD_VISIT_TYPES = [
 ];
 export const visitLabel = (key) => [...VISIT_TYPES, ...OLD_VISIT_TYPES].find((v) => v.key === key)?.label || "";
 export const patientLabel = (key) => PATIENT_STATUS.find((v) => v.key === key)?.label || "";
+
+// Whole hours a doctor can be booked: 13:30-20:30 gives 14, 15, ... 19 (each slot starts on the hour and fits before the end).
+export const hourRange = (start, end, defStart = "09:00", defEnd = "17:00") => {
+  const toMin = (t) => {
+    const [h, m] = (t || "").split(":");
+    return Number(h) * 60 + Number(m || 0);
+  };
+  const from = Math.ceil(toMin(start || defStart) / 60);
+  const to = Math.floor(toMin(end || defEnd) / 60);
+  const hours = [];
+  for (let h = from; h + 1 <= to; h++) hours.push(h);
+  return hours;
+};

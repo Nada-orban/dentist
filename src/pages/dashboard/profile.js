@@ -18,7 +18,7 @@ import {
 } from "react-icons/fa";
 import DashboardLayout from "../../components/DashboardLayout";
 import { FormModal, ChipGroup, inputClass, apiErrorText } from "../../components/FormKit";
-import { fmtTime, DAYS_SHORT, byDateTime, visitLabel } from "../../utils/dashboard";
+import { fmtTime, DAYS_SHORT, byDateTime, visitLabel, hourRange } from "../../utils/dashboard";
 import API_URL from "../api/config";
 
 const auth = () => ({ headers: { Authorization: localStorage.getItem("Token1") } });
@@ -244,11 +244,8 @@ function Profile() {
 
   const days = doctor ? doctor.available_days || [] : WEEKDAY_NAMES; // staff calendar shows every day
 
-  // Hourly slots between the doctor's start and end time (9–5 for the clinic calendar).
-  const startH = doctor?.start_time ? Number(doctor.start_time.split(":")[0]) : 9;
-  const endH = doctor?.end_time ? Number(doctor.end_time.split(":")[0]) : 17;
-  const hours = [];
-  for (let h = startH; h < Math.max(endH, startH + 1); h++) hours.push(h);
+  // Whole-hour slots between the doctor's start and end time (9–5 for the clinic calendar).
+  const hours = hourRange(doctor?.start_time, doctor?.end_time);
 
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const bookingsAt = (dateIso, h) =>
