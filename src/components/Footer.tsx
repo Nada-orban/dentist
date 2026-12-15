@@ -5,6 +5,7 @@ import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
 import { getServices } from '../data/services'
 import { PHONE, ADDRESS, ADDRESS_AR, MAPS_LINK } from '../data/clinic'
 import { useT } from '../i18n'
+import { useClinicSettings } from '../utils/clinicSettings'
 import ArrowIcon from './ArrowIcon'
 
 const heading =
@@ -14,6 +15,9 @@ const linkClass =
 
 export default function Footer() {
   const { t, locale, isArabic } = useT()
+  const { settings: clinic } = useClinicSettings()
+  const phone = clinic.clinic_phone || PHONE
+  const address = clinic.clinic_address || (isArabic ? ADDRESS_AR : ADDRESS)
   const services = getServices(locale)
 
   const quickLinks = [
@@ -85,13 +89,13 @@ export default function Footer() {
               <li className="flex gap-3 text-sm text-white/70 leading-relaxed">
                 <FaMapMarkerAlt className="text-primary-color mt-1 shrink-0" />
                 <a href={MAPS_LINK} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  {isArabic ? ADDRESS_AR : ADDRESS}
+                  {address}
                 </a>
               </li>
               <li className="flex gap-3 items-center">
                 <FaPhoneAlt className="text-primary-color shrink-0" />
-                <a href={`tel:${PHONE}`} className={linkClass}>
-                  <span className="ltr-text">{PHONE}</span>
+                <a href={`tel:${phone}`} className={linkClass}>
+                  <span className="ltr-text">{phone}</span>
                 </a>
               </li>
             </ul>

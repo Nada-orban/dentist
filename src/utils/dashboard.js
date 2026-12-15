@@ -76,17 +76,28 @@ export const OLD_VISIT_TYPES = [
 export const visitLabel = (key) => [...VISIT_TYPES, ...OLD_VISIT_TYPES].find((v) => v.key === key)?.label || "";
 export const patientLabel = (key) => PATIENT_STATUS.find((v) => v.key === key)?.label || "";
 
-// Whole hours a doctor can be booked: 13:30-20:30 gives 14, 15, ... 19 (each slot starts on the hour and fits before the end).
-export const hourRange = (start, end, defStart = "09:00", defEnd = "17:00") => {
+// Appointment times a doctor can be booked, as "HH:MM". Each slot starts on a slot boundary and fits before the end:
+// 13:30-20:30 with 60 minutes gives 14:00 ... 19:00. slotMinutes comes from the dashboard Settings (30 or 60).
+export const slotTimes = (start, end, slotMinutes = 60, defStart = "09:00", defEnd = "17:00") => {
   const toMin = (t) => {
     const [h, m] = (t || "").split(":");
     return Number(h) * 60 + Number(m || 0);
   };
-  const from = Math.ceil(toMin(start || defStart) / 60);
-  const to = Math.floor(toMin(end || defEnd) / 60);
-  const hours = [];
-  for (let h = from; h + 1 <= to; h++) hours.push(h);
-  return hours;
+  const step = slotMinutes > 0 ? slotMinutes : 60;
+  const from = Math.ceil(toMin(start || defStart) / step) * step;
+  const to = toMin(end || defEnd);
+  const out = [];
+  for (let m = from; m + step <= to; m += step) {
+    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+  }
+  return out;
+};
+
+// "13:30" -> "01:30 PM"
+export const slotLabel = (t) => {
+  const [h, m] = (t || "").split(":");
+  const hour = Number(h);
+  return `${String(hour % 12 || 12).padStart(2, "0")}:${m} ${hour >= 12 ? "PM" : "AM"}`;
 };
 
 // Warns staff when the patient's answer and the patient list disagree (needs the server's in_patient_records flag).

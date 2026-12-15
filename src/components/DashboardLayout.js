@@ -31,7 +31,7 @@ const navItems = [
   { label: "Patients", href: "/dashboard/patient", icon: FaUserFriends },
   { label: "Doctors", href: "/dashboard/doctors", icon: FaUserMd },
   { label: "Profile", href: "/dashboard/profile", icon: FaRegUser },
-  { label: "Settings", href: "/dashboard/settings", icon: FaCog },
+  { label: "Settings", href: "/dashboard/settings", icon: FaCog, staffOnly: true },
 ];
 
 // Page title block used at the top of every dashboard page.
@@ -53,6 +53,7 @@ const DashboardLayout = ({ children, doctorData }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fetched, setFetched] = useState(null);
   const [userName, setUserName] = useState("");
+  const [isStaff, setIsStaff] = useState(false);
   // The dashboard is only for staff and doctors. The server decides, not the browser:
   // "checking" -> "ok" (allowed) or "offline" (server unreachable). Anyone else is sent away.
   const [access, setAccess] = useState("checking");
@@ -70,6 +71,7 @@ const DashboardLayout = ({ children, doctorData }) => {
       .then((res) => {
         if (res.data.role === "admin" || res.data.role === "doctor") {
           localStorage.setItem("UserRole", res.data.role);
+          setIsStaff(Boolean(res.data.is_staff));
           setAccess("ok");
         } else {
           router.replace("/"); // a normal account: back to the website
@@ -180,7 +182,7 @@ const DashboardLayout = ({ children, doctorData }) => {
           Menu
         </p>
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          {navItems.map(({ label, href, icon: Icon }) => {
+          {navItems.filter((item) => !item.staffOnly || isStaff).map(({ label, href, icon: Icon }) => {
             const isActive =
               href === "/dashboard"
                 ? router.pathname === href

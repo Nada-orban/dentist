@@ -3,6 +3,7 @@ import Head from "next/head";
 import { FaCheck, FaPhoneAlt } from "react-icons/fa";
 import { services, getService, localizeService, getServices } from "../../data/services";
 import { PHONE } from "../../data/clinic";
+import { useClinicSettings } from "../../utils/clinicSettings";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
 
@@ -20,6 +21,8 @@ export async function getStaticProps({ params }) {
 
 export default function ServicePage({ slug }) {
   const { t, locale } = useT();
+  const { settings: clinic } = useClinicSettings();
+  const phone = clinic.clinic_phone || PHONE;
   const service = localizeService(getService(slug), locale);
   const others = getServices(locale).filter((s) => s.slug !== slug);
 
@@ -137,10 +140,10 @@ export default function ServicePage({ slug }) {
                 {t("nav.bookAppointment")}
               </Link>
               <a
-                href={`tel:${PHONE}`}
+                href={`tel:${phone}`}
                 className="mt-4 flex items-center justify-center gap-2 text-white no-underline text-sm"
               >
-                <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{PHONE}</span>
+                <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
               </a>
             </div>
 

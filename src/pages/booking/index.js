@@ -8,7 +8,8 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { FaCheck, FaRegCalendarAlt, FaRegClock, FaUserMd } from "react-icons/fa";
 import API_URL from "../api/config";
-import { todayISO, hourRange, VISIT_TYPES, PATIENT_STATUS } from "../../utils/dashboard";
+import { todayISO, slotTimes, VISIT_TYPES, PATIENT_STATUS } from "../../utils/dashboard";
+import { useClinicSettings } from "../../utils/clinicSettings";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
 import {
@@ -35,8 +36,8 @@ const normalizeDigits = (text) =>
     .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
     .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 
-// "09:00", "10:00"... every hour on the hour, between the doctor's start and end time.
-const makeSlots = (start, end) => hourRange(start, end).map((h) => `${String(h).padStart(2, "0")}:00`);
+// "09:00", "10:00"... on the slot length set by the clinic, between the doctor's start and end time.
+const makeSlots = (start, end, step) => slotTimes(start, end, step);
 
 const nowHHMM = () => {
   const d = new Date();
@@ -58,7 +59,7 @@ const availableDates = (doctor, count = 28) => {
 const isoOf = (d) => d.toLocaleDateString("en-CA");
 
 // Same date box as before, but the days the doctor doesn't work are greyed out and can't be picked.
-const DayPicker = ({ doctors }) => {
+const DayPicker = ({ doctors, maxDaysAhead }) => {
   const { t } = useT();
   const { values, setFieldValue } = useFormikContext();
   const doctor = doctors.find((d) => String(d.id) === String(values.doctor));
@@ -78,6 +79,7 @@ const DayPicker = ({ doctors }) => {
         }}
         filterDate={worksOn}
         minDate={new Date()}
+        maxDate={(() => { const d = new Date(); d.setDate(d.getDate() + (maxDaysAhead || 60)); return d; })()}
         disabled={!doctor}
         placeholderText={doctor ? t("booking.date") : t("booking.pickDoctorFirst")}
         dateFormat="yyyy-MM-dd"
@@ -102,7 +104,7 @@ const DayPicker = ({ doctors }) => {
 };
 
 // Free-time picker: needs the chosen doctor and date.
-const TimeSlots = ({ doctors, refreshKey }) => {
+const TimeSlots = ({ doctors, refreshKey, slotMinutes }) => {
   const { t, formatTime } = useT();
   const { values, setFieldValue } = useFormikContext();
   const [booked, setBooked] = useState([]);
@@ -133,7 +135,7 @@ const TimeSlots = ({ doctors, refreshKey }) => {
     : "";
   const offDay = doctor && weekday && doctor.available_days && !doctor.available_days.includes(weekday);
 
-  let slots = ready ? makeSlots(doctor.start_time, doctor.end_time) : [];
+  let slots = ready ? makeSlots(doctor.start_time, doctor.end_time, slotMinutes) : [];
   // Today: hide the times that have already passed.
   if (ready && values.appointment_date === todayISO()) slots = slots.filter((s) => s > nowHHMM());
   const allTaken = ready && slots.length > 0 && slots.every((s) => booked.includes(s));
@@ -174,6 +176,7 @@ const TimeSlots = ({ doctors, refreshKey }) => {
 export default function BookingPage() {
   const { t, isArabic, formatDate, formatTime, specialization } = useT();
   const [doctors, setDoctors] = useState([]);
+  const { settings: clinic, loaded: clinicLoaded } = useClinicSettings();
   const [error, setError] = useState("");
   const [done, setDone] = useState(null); // the booking, once saved
   const [refreshKey, setRefreshKey] = useState(0);
@@ -276,7 +279,17 @@ export default function BookingPage() {
       <section className="bg-cream py-16">
         <div className="container mx-auto">
           <div className="mx-auto max-w-3xl rounded-3xl bg-white p-6 shadow-sm sm:p-10">
-            {done ? (
+            {clinicLoaded && !clinic.booking_enabled ? (
+              <div className="py-6 text-center">
+                <h2 className="mb-3 text-3xl text-main-color">{t("booking.closedTitle")}</h2>
+                <p className="mx-auto mb-6 max-w-md text-main-color/70">{t("booking.closedText")}</p>
+                {clinic.clinic_phone && (
+                  <a href={`tel:${clinic.clinic_phone}`} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
+                    <span className="ltr-text">{clinic.clinic_phone}</span>
+                  </a>
+                )}
+              </div>
+            ) : done ? (
               <div className="text-center">
                 <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-color/15 text-primary-color">
                   <FaCheck size={24} />
@@ -386,8 +399,8 @@ export default function BookingPage() {
                             </option>
                           ))}
                         </SelectField>
-                        <DayPicker doctors={doctors} />
-                        <TimeSlots doctors={doctors} refreshKey={refreshKey} />
+                        <DayPicker doctors={doctors} maxDaysAhead={clinic.max_days_ahead} />
+                        <TimeSlots doctors={doctors} refreshKey={refreshKey} slotMinutes={clinic.slot_minutes} />
                         <Shell name="patient_status" label={t("booking.patientStatus")} required full>
                           <ChipGroup
                             options={PATIENT_STATUS.map((v) => ({ key: v.key, label: t(`booking.ps_${v.key}`) }))}

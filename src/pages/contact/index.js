@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
-import { FaPhoneAlt, FaMapMarkerAlt, FaRegCalendarAlt, FaCheck } from "react-icons/fa";
+import { FaPhoneAlt, FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock, FaEnvelope, FaCheck } from "react-icons/fa";
 import API_URL from "../api/config";
 import { PHONE, ADDRESS, ADDRESS_AR, MAPS_LINK } from "../../data/clinic";
+import { useClinicSettings } from "../../utils/clinicSettings";
 import { TextField, TextAreaField, apiErrorText } from "../../components/FormKit";
 import ArrowIcon from "../../components/ArrowIcon";
 import { useT } from "../../i18n";
@@ -29,6 +30,12 @@ const InfoCard = ({ icon: Icon, title, children }) => (
 
 export default function ContactPage() {
   const { t, isArabic } = useT();
+  const { settings: clinic } = useClinicSettings();
+  const phone = clinic.clinic_phone || PHONE;
+  const address = clinic.clinic_address || (isArabic ? ADDRESS_AR : ADDRESS);
+  const mapsLink = clinic.clinic_address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.clinic_address)}`
+    : MAPS_LINK;
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
@@ -89,15 +96,15 @@ export default function ContactPage() {
         <div className="container mx-auto grid grid-cols-1 gap-10 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
             <InfoCard icon={FaPhoneAlt} title={t("contact.callUs")}>
-              <a href={`tel:${PHONE}`} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
-                <span className="ltr-text">{PHONE}</span>
+              <a href={`tel:${phone}`} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
+                <span className="ltr-text">{phone}</span>
               </a>
             </InfoCard>
 
             <InfoCard icon={FaMapMarkerAlt} title={t("contact.visitUs")}>
-              <p className="mb-2 leading-relaxed text-main-color/80">{isArabic ? ADDRESS_AR : ADDRESS}</p>
+              <p className="mb-2 leading-relaxed text-main-color/80">{address}</p>
               <a
-                href={MAPS_LINK}
+                href={mapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 text-sm text-primary-color no-underline hover:underline"
@@ -105,6 +112,20 @@ export default function ContactPage() {
                 {t("contact.directions")} <ArrowIcon size={10} />
               </a>
             </InfoCard>
+
+            {clinic.clinic_email && (
+              <InfoCard icon={FaEnvelope} title={isArabic ? "البريد الإلكتروني" : "Email"}>
+                <a href={`mailto:${clinic.clinic_email}`} className="break-all text-main-color no-underline hover:text-primary-color">
+                  {clinic.clinic_email}
+                </a>
+              </InfoCard>
+            )}
+
+            {clinic.opening_hours && (
+              <InfoCard icon={FaRegClock} title={isArabic ? "ساعات العمل" : "Opening hours"}>
+                <p className="mb-0 whitespace-pre-line leading-relaxed text-main-color/80">{clinic.opening_hours}</p>
+              </InfoCard>
+            )}
 
             <InfoCard icon={FaRegCalendarAlt} title={t("contact.readyTitle")}>
               <p className="mb-3 text-main-color/80">{t("contact.readyText")}</p>

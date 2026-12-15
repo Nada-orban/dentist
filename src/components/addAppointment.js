@@ -3,7 +3,8 @@ import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import API_URL from "../pages/api/config";
-import { todayISO, fmtTime, hourRange, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
+import { todayISO, fmtTime, slotTimes, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
+import { useClinicSettings } from "../utils/clinicSettings";
 import {
   FormModal,
   FormBody,
@@ -48,12 +49,12 @@ const validationSchema = Yup.object({
 
 // "09:00", "10:00"... between the doctor's start and end time.
 // Every hour on the hour, between the doctor's start and end time.
-const makeSlots = (start, end) => hourRange(start, end).map((h) => `${String(h).padStart(2, "0")}:00`);
+const makeSlots = (start, end, step) => slotTimes(start, end, step);
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // Free-time picker: needs the chosen doctor and date.
-const TimeSlots = ({ doctors }) => {
+const TimeSlots = ({ doctors, slotMinutes }) => {
   const { values, setFieldValue } = useFormikContext();
   const [booked, setBooked] = useState([]);
   const doctor = doctors.find((d) => String(d.id) === String(values.doctor));
@@ -97,7 +98,7 @@ const TimeSlots = ({ doctors }) => {
             </p>
           )}
           <ChipGroup
-            options={makeSlots(doctor.start_time, doctor.end_time).map((t) => ({
+            options={makeSlots(doctor.start_time, doctor.end_time, slotMinutes).map((t) => ({
               key: t,
               label: fmtTime(`${t}:00`),
             }))}
@@ -117,6 +118,7 @@ const TimeSlots = ({ doctors }) => {
 // onClose: close the pop-up. onSaved(appointment): called after a successful save.
 // initial: values to start with, e.g. { doctor, appointment_date, appointment_time } when booking a free spot.
 function AddAppointment({ onClose, onSaved, initial = {} }) {
+  const { settings: clinic } = useClinicSettings();
   const [doctors, setDoctors] = useState([]);
   const [error, setError] = useState("");
 
@@ -207,7 +209,7 @@ function AddAppointment({ onClose, onSaved, initial = {} }) {
                   setFieldValue("appointment_time", "");
                 }}
               />
-              <TimeSlots doctors={doctors} />
+              <TimeSlots doctors={doctors} slotMinutes={clinic.slot_minutes} />
               <Shell name="patient_status" label="New or existing patient" hint="Optional" full>
                 <ChipGroup
                   options={PATIENT_STATUS}

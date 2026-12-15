@@ -18,7 +18,8 @@ import {
 } from "react-icons/fa";
 import DashboardLayout from "../../components/DashboardLayout";
 import { FormModal, ChipGroup, inputClass, apiErrorText } from "../../components/FormKit";
-import { fmtTime, DAYS_SHORT, byDateTime, visitLabel, hourRange } from "../../utils/dashboard";
+import { fmtTime, DAYS_SHORT, byDateTime, visitLabel, slotTimes, slotLabel } from "../../utils/dashboard";
+import { useClinicSettings } from "../../utils/clinicSettings";
 import API_URL from "../api/config";
 
 const auth = () => ({ headers: { Authorization: localStorage.getItem("Token1") } });
@@ -32,7 +33,6 @@ const addDays = (d, n) => {
 };
 const mondayOf = (d) => addDays(d, -((d.getDay() + 6) % 7));
 const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const hourLabel = (h) => `${String(h % 12 || 12).padStart(2, "0")}:00 ${h >= 12 ? "PM" : "AM"}`;
 
 const Field = ({ label, children }) => (
   <label className="block text-sm text-main-color">
@@ -197,6 +197,7 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
 
 function Profile() {
   const router = useRouter();
+  const { settings: clinic } = useClinicSettings();
   const [me, setMe] = useState(null);
   const [doctor, setDoctor] = useState(null);
   const [appointments, setAppointments] = useState([]);
@@ -245,12 +246,12 @@ function Profile() {
   const days = doctor ? doctor.available_days || [] : WEEKDAY_NAMES; // staff calendar shows every day
 
   // Whole-hour slots between the doctor's start and end time (9–5 for the clinic calendar).
-  const hours = hourRange(doctor?.start_time, doctor?.end_time);
+  const hours = slotTimes(doctor?.start_time, doctor?.end_time, clinic.slot_minutes);
 
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const bookingsAt = (dateIso, h) =>
     appointments.filter(
-      (a) => a.appointment_date === dateIso && a.appointment_time && Number(a.appointment_time.split(":")[0]) === h
+      (a) => a.appointment_date === dateIso && a.appointment_time && a.appointment_time.slice(0, 5) === h
     );
   const works = (d) => days.includes(WEEKDAY_NAMES[(d.getDay() + 6) % 7]);
   const selectedDate = new Date(`${selected}T00:00:00`);
@@ -420,7 +421,7 @@ function Profile() {
                         key={h}
                         className={`rounded-xl px-3 py-2.5 text-center text-sm ${booked.length ? "bg-main-color text-white" : "bg-cream text-main-color/70"}`}
                       >
-                        <div>{hourLabel(h)}</div>
+                        <div>{slotLabel(h)}</div>
                         {booked.map((b) => (
                           <div key={b.id} className="mt-1 text-left">
                             <div className="truncate text-xs font-medium">{b.full_name}</div>
@@ -506,7 +507,7 @@ function Profile() {
                 <div className="flex w-28 shrink-0 flex-col rounded-lg bg-main-color text-center text-white">
                   <div className="flex h-11 items-center justify-center"><FaRegClock size={15} /></div>
                   {hours.map((h) => (
-                    <div key={h} className="flex h-11 items-center justify-center text-xs font-medium">{hourLabel(h)}</div>
+                    <div key={h} className="flex h-11 items-center justify-center text-xs font-medium">{slotLabel(h)}</div>
                   ))}
                 </div>
                 <div className="grid min-w-0 flex-1 grid-cols-7 text-center">

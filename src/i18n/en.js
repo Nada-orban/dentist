@@ -266,6 +266,8 @@ const en = {
     selectDoctor: "Select a doctor",
     date: "Date",
     time: "Time",
+    closedTitle: "Online booking is closed",
+    closedText: "We are not taking online appointments right now. Please call the clinic and we will be happy to help.",
     pickDoctorFirst: "Choose a doctor first",
     noDays: "This doctor has no working days set. Please choose another doctor.",
     pickDoctorDate: "Choose a doctor and a date to see the free times.",

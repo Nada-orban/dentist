@@ -4,7 +4,8 @@ import { Dialog } from "@headlessui/react";
 import AddAppointment from "./addAppointment";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import API_URL from "../pages/api/config";
-import { fmtTime, visitLabel, hourRange } from "../utils/dashboard";
+import { fmtTime, visitLabel, slotTimes, slotLabel } from "../utils/dashboard";
+import { useClinicSettings } from "../utils/clinicSettings";
 
 // Staff only: every doctor's day at a glance. Rows are hours, columns are doctors.
 const iso = (d) => d.toLocaleDateString("en-CA");
@@ -15,10 +16,11 @@ const addDays = (d, n) => {
 };
 const mondayOf = (d) => addDays(d, -((d.getDay() + 6) % 7));
 const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const hourLabel = (h) => `${String(h % 12 || 12).padStart(2, "0")}:00 ${h >= 12 ? "PM" : "AM"}`;
-const hourOf = (t) => Number((t || "").split(":")[0]);
+const timeOf = (t) => (t || "").slice(0, 5);
 
 export default function ClinicCalendar() {
+  const { settings: clinic } = useClinicSettings();
+  const step = clinic.slot_minutes;
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,16 +51,16 @@ export default function ClinicCalendar() {
   // Hours shown: from the earliest doctor start to the latest doctor end, on the hour.
   const startList = doctors.map((d) => d.start_time).filter(Boolean).sort();
   const endList = doctors.map((d) => d.end_time).filter(Boolean).sort();
-  const hours = hourRange(startList[0], endList[endList.length - 1]);
+  const hours = slotTimes(startList[0], endList[endList.length - 1], step);
 
   // A free hour that has already passed can't be booked.
-  const isPast = (dateIso, h) => new Date(`${dateIso}T${String(h).padStart(2, "0")}:00:00`) < new Date();
+  const isPast = (dateIso, h) => new Date(`${dateIso}T${h}:00`) < new Date();
   const dayAppointments = appointments.filter((a) => a.appointment_date === selected);
   const countOn = (key) => appointments.filter((a) => a.appointment_date === key).length;
   const cellFor = (doc, h) => {
     const works = (doc.available_days || []).includes(dayName);
-    const inHours = works && hourRange(doc.start_time, doc.end_time).includes(h);
-    const booked = dayAppointments.filter((a) => a.doctor === doc.id && hourOf(a.appointment_time) === h);
+    const inHours = works && slotTimes(doc.start_time, doc.end_time, step).includes(h);
+    const booked = dayAppointments.filter((a) => a.doctor === doc.id && timeOf(a.appointment_time) === h);
     return { inHours, booked };
   };
 
@@ -129,7 +131,7 @@ export default function ClinicCalendar() {
 
               {hours.map((h) => (
                 <React.Fragment key={h}>
-                  <div className="flex items-center justify-center rounded-lg bg-main-color px-1 py-2 text-xs font-medium text-white">{hourLabel(h)}</div>
+                  <div className="flex items-center justify-center rounded-lg bg-main-color px-1 py-2 text-xs font-medium text-white">{slotLabel(h)}</div>
                   {doctors.map((doc) => {
                     const { inHours, booked } = cellFor(doc, h);
                     if (!inHours) return <div key={doc.id} className="min-h-[44px] rounded-lg bg-main-color/5" title="Not working" />;
@@ -141,7 +143,7 @@ export default function ClinicCalendar() {
                           <button
                             key={doc.id}
                             type="button"
-                            onClick={() => setSlot({ doctor: String(doc.id), date: selected, time: `${String(h).padStart(2, "0")}:00` })}
+                            onClick={() => setSlot({ doctor: String(doc.id), date: selected, time: h })}
                             title="Add an appointment here"
                             className="group flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-main-color/15 text-xs text-main-color/40 transition-colors hover:border-primary-color hover:bg-primary-color/10 hover:text-dark-primary-color"
                           >

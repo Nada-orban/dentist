@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FaPhoneAlt, FaTooth, FaUserMd, FaRegHeart, FaRegSmile } from "react-icons/fa";
 import { useT } from "../i18n";
 import { PHONE } from "../data/clinic";
+import { useClinicSettings } from "../utils/clinicSettings";
 import ArrowIcon from "./ArrowIcon";
 
 const features = [
@@ -15,6 +16,8 @@ const features = [
 
 function Landing() {
   const { t } = useT();
+  const { settings: clinic } = useClinicSettings();
+  const phone = clinic.clinic_phone || PHONE;
   return (
     <>
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-main-color ">
@@ -42,10 +45,10 @@ function Landing() {
               <ArrowIcon />
             </Link>
             <a
-              href={`tel:${PHONE}`}
+              href={`tel:${phone}`}
               className="inline-flex items-center gap-3 text-white no-underline border border-white/50 hover:bg-white/10 rounded-full px-6 py-3 text-sm transition-colors"
             >
-              <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{PHONE}</span>
+              <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
             </a>
           </div>
         </div>
