@@ -58,7 +58,7 @@ function SignIn() {
       </Head>
       <p className="eyebrow mb-3">{t("auth.signIn.eyebrow")}</p>
       <h1 className="mb-2 text-4xl text-main-color">{t("auth.signIn.title")}</h1>
-      <p className="mb-8 text-main-color/60">{t("auth.signIn.text")}</p>
+      <p className="mb-8 text-main-color/75">{t("auth.signIn.text")}</p>
 
       <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
         <Formik initialValues={{ username: "", password: "" }} validationSchema={validationSchema} onSubmit={handleSubmit}>
@@ -69,7 +69,7 @@ function SignIn() {
               <div className="-mt-3 text-end">
                 <Link
                   href="/register/forgotPassword"
-                  className="text-sm text-main-color/60 no-underline hover:text-primary-color"
+                  className="text-sm text-main-color/75 no-underline hover:text-primary-color"
                 >
                   {t("auth.signIn.forgot")}
                 </Link>
@@ -90,7 +90,7 @@ function SignIn() {
         </Formik>
       </div>
 
-      <p className="mt-6 text-center text-sm text-main-color/70">
+      <p className="mt-6 text-center text-sm text-main-color/80">
         {t("auth.signIn.noAccount")}{" "}
         <Link href="/register/signUp" className="font-medium text-primary-color no-underline hover:underline">
           {t("auth.signIn.createOne")}

@@ -88,7 +88,7 @@ export default function ContactPage() {
             {t("contact.titleA")}
             <span className="serif-em">{t("contact.titleB")}</span>
           </h1>
-          <p className="mt-5 max-w-xl leading-relaxed text-main-color/70">{t("contact.text")}</p>
+          <p className="mt-5 max-w-xl leading-relaxed text-main-color/80">{t("contact.text")}</p>
         </div>
       </section>
 
@@ -145,7 +145,7 @@ export default function ContactPage() {
                   <FaCheck size={24} />
                 </div>
                 <h2 className="mb-2 text-3xl text-main-color">{t("contact.sentTitle")}</h2>
-                <p className="mb-6 max-w-sm text-main-color/70">{t("contact.sentText")}</p>
+                <p className="mb-6 max-w-sm text-main-color/80">{t("contact.sentText")}</p>
                 <button
                   type="button"
                   onClick={() => setSent(false)}
@@ -157,7 +157,7 @@ export default function ContactPage() {
             ) : (
               <>
                 <h2 className="mb-1 text-3xl text-main-color">{t("contact.formTitle")}</h2>
-                <p className="mb-6 text-sm text-main-color/60">{t("contact.required")}</p>
+                <p className="mb-6 text-sm text-main-color/75">{t("contact.required")}</p>
                 <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
                   {({ isSubmitting }) => (
                     <Form noValidate>
@@ -171,7 +171,7 @@ export default function ContactPage() {
                           <TextField name="website" label="Website" tabIndex={-1} autoComplete="off" />
                         </div>
                       </div>
-                      <p className="mb-0 mt-3 text-xs text-main-color/50">{t("contact.replyHint")}</p>
+                      <p className="mb-0 mt-3 text-xs text-main-color/75">{t("contact.replyHint")}</p>
                       {error && (
                         <p className="mb-0 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
                           {error}

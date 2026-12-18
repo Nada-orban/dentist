@@ -12,7 +12,7 @@ const auth = () => ({ headers: { Authorization: localStorage.getItem("Token1") }
 const Card = ({ title, text, children }) => (
   <section className="rounded-2xl border border-main-color/10 bg-white p-5 shadow-sm sm:p-6">
     <h2 className="mb-1 font-display text-2xl text-main-color">{title}</h2>
-    {text && <p className="mb-5 text-sm text-main-color/60">{text}</p>}
+    {text && <p className="mb-5 text-sm text-main-color/75">{text}</p>}
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
   </section>
 );
@@ -21,7 +21,7 @@ const Field = ({ label, hint, full, children }) => (
   <label className={`block text-sm text-main-color ${full ? "sm:col-span-2" : ""}`}>
     <span className="mb-1.5 block font-medium">{label}</span>
     {children}
-    {hint && <span className="mt-1 block text-xs text-main-color/50">{hint}</span>}
+    {hint && <span className="mt-1 block text-xs text-main-color/75">{hint}</span>}
   </label>
 );
 
@@ -30,7 +30,7 @@ const Toggle = ({ label, hint, checked, onChange }) => (
     <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4" />
     <span>
       <span className="block font-medium">{label}</span>
-      {hint && <span className="block text-xs text-main-color/50">{hint}</span>}
+      {hint && <span className="block text-xs text-main-color/75">{hint}</span>}
     </span>
   </label>
 );
@@ -81,14 +81,14 @@ function SettingsPanel() {
     <DashboardLayout>
       <PageHeader eyebrow="Clinic" title="Settings" subtitle="Clinic details, booking rules and WhatsApp alerts" />
 
-      {state === "loading" && <p className="py-12 text-center text-main-color/60">Loading settings…</p>}
+      {state === "loading" && <p className="py-12 text-center text-main-color/75">Loading settings…</p>}
       {state === "denied" && (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           Only clinic staff can change the settings.
         </p>
       )}
       {state === "failed" && (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           We couldn't load the settings. Please refresh the page.
         </p>
       )}

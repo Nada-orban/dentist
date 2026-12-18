@@ -40,7 +40,7 @@ export const PageHeader = ({ eyebrow, title, subtitle, children }) => (
     <div>
       {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
       <h1 className="text-3xl md:text-4xl text-main-color mb-1">{title}</h1>
-      {subtitle && <p className="text-main-color/60 mb-0">{subtitle}</p>}
+      {subtitle && <p className="text-main-color/75 mb-0">{subtitle}</p>}
     </div>
     {children && (
       <div className="flex flex-wrap items-center gap-3">{children}</div>
@@ -178,7 +178,7 @@ const DashboardLayout = ({ children, doctorData }) => {
 
       {/* Navigation */}
       <nav className="mt-8 flex-1">
-        <p className="mb-3 px-3 text-[10px] uppercase tracking-[0.3em] text-white/40">
+        <p className="mb-3 px-3 text-xs uppercase tracking-[0.3em] text-white/70">
           Menu
         </p>
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -230,7 +230,7 @@ const DashboardLayout = ({ children, doctorData }) => {
   if (access !== "ok") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream px-6 text-center">
-        <p className="mb-0 text-main-color/70">
+        <p className="mb-0 text-main-color/80">
           {access === "offline" ? "We couldn't reach the server." : "Checking your access…"}
         </p>
         {access === "offline" && (

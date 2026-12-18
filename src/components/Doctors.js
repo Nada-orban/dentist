@@ -13,18 +13,21 @@ const getDoctorsUrl = `${API_URL}/api/doctors/`;
 function Doctors() {
   const { t } = useT();
   const [doctors, setDoctors] = useState([]);
+  // "loading" -> "ready" or "error": the section never silently disappears when the server is down.
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     axios
       .get(getDoctorsUrl)
-      .then((res) => setDoctors(res.data.filter((d) => d.is_active !== false)))
-      .catch((error) =>
-        console.error("Error fetching doctors:", error.response ? error.response.data : error.message)
-      );
+      .then((res) => {
+        setDoctors(res.data.filter((d) => d.is_active !== false));
+        setStatus("ready");
+      })
+      .catch(() => setStatus("error"));
   }, []);
 
-  // Nothing to show (or server unreachable): don't leave an empty section.
-  if (!doctors.length) return null;
+  // Loaded fine but the clinic has not listed anyone yet: no empty section.
+  if (status === "ready" && !doctors.length) return null;
 
   return (
     <section className="bg-white py-20">
@@ -46,6 +49,12 @@ function Doctors() {
           </Link>
         </div>
 
+        {status === "loading" && (
+          <p role="status" className="py-12 text-center text-main-color/75">{t("doctors.loading")}</p>
+        )}
+        {status === "error" && (
+          <p role="alert" className="py-12 text-center text-main-color/75">{t("doctors.error")}</p>
+        )}
         <div className="flex flex-wrap justify-center gap-6">
           {doctors.slice(0, 3).map((doctor) => (
             <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">

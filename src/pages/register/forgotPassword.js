@@ -55,10 +55,10 @@ function ForgotPassword() {
             <FaEnvelopeOpenText size={24} />
           </div>
           <h1 className="mb-2 text-3xl text-main-color">{t("auth.forgot.sentTitle")}</h1>
-          <p className="mb-2 text-main-color/70">
+          <p className="mb-2 text-main-color/80">
             {t("auth.forgot.sentText", { email: "⁦" + sentTo + "⁩" })}
           </p>
-          <p className="mb-6 text-sm text-main-color/50">{t("auth.forgot.sentHint")}</p>
+          <p className="mb-6 text-sm text-main-color/75">{t("auth.forgot.sentHint")}</p>
           <Link
             href="/register/signIn"
             className="group inline-flex items-center gap-2 rounded-full bg-primary-color px-7 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
@@ -70,7 +70,7 @@ function ForgotPassword() {
         <>
           <p className="eyebrow mb-3">{t("auth.forgot.eyebrow")}</p>
           <h1 className="mb-2 text-4xl text-main-color">{t("auth.forgot.title")}</h1>
-          <p className="mb-8 text-main-color/60">{t("auth.forgot.text")}</p>
+          <p className="mb-8 text-main-color/75">{t("auth.forgot.text")}</p>
 
           <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
             <Formik initialValues={{ email: "" }} validationSchema={validationSchema} onSubmit={handleSubmit}>
@@ -96,7 +96,7 @@ function ForgotPassword() {
           <p className="mt-6 text-center text-sm">
             <Link
               href="/register/signIn"
-              className="inline-flex items-center gap-2 text-main-color/70 no-underline hover:text-primary-color"
+              className="inline-flex items-center gap-2 text-main-color/80 no-underline hover:text-primary-color"
             >
               <FaArrowLeft size={10} className="rtl:rotate-180" /> {t("auth.forgot.back")}
             </Link>

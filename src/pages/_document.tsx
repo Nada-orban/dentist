@@ -13,13 +13,9 @@ class MyDocument extends Document {
 
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          {/* Inter + Playfair Display for English, Cairo for Arabic */}
+          {/* Hanken Grotesk + Playfair Display for English, Cairo for Arabic */}
           <link
-            href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
-            rel="stylesheet"
-          />
-          <link
-            href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.0/flowbite.min.css"
+            href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
             rel="stylesheet"
           />
         </Head>

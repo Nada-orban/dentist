@@ -43,7 +43,7 @@ const DoctorCard = ({ doctor, handleDeleteClick, canEdit = false }) => {
               type="button"
               aria-label={`Delete ${doctor.full_name}`}
               onClick={() => handleDeleteClick && handleDeleteClick(doctor)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-main-color/60 shadow-sm transition-colors hover:bg-red-500 hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-main-color/75 shadow-sm transition-colors hover:bg-red-500 hover:text-white"
             >
               <FaTrashAlt size={13} />
             </button>
@@ -59,14 +59,14 @@ const DoctorCard = ({ doctor, handleDeleteClick, canEdit = false }) => {
           {doctor.is_active ? "Available for bookings" : "Not taking bookings"}
         </span>
 
-        {doctor.bio && <p className="mb-4 text-sm italic leading-relaxed text-main-color/70">{doctor.bio}</p>}
+        {doctor.bio && <p className="mb-4 text-sm italic leading-relaxed text-main-color/80">{doctor.bio}</p>}
 
         <div className="mb-4 flex flex-wrap gap-1.5">
           {DAYS_SHORT.map(({ key, label }) => (
             <span
               key={key}
               className={`rounded-full px-3 py-1 text-xs ${
-                days.includes(key) ? "bg-main-color text-white" : "bg-white text-main-color/35"
+                days.includes(key) ? "bg-main-color text-white" : "bg-white text-main-color/75"
               }`}
             >
               {label}
@@ -89,7 +89,7 @@ const DoctorCard = ({ doctor, handleDeleteClick, canEdit = false }) => {
             <FaEnvelope className="shrink-0 text-primary-color" size={12} />
             <span className="truncate">{doctor.email}</span>
           </li>
-          <li className="text-main-color/60">
+          <li className="text-main-color/75">
             {doctor.gender}
             {doctor.experience_years ? ` · ${doctor.experience_years} years of experience` : ""}
           </li>

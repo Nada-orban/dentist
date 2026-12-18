@@ -87,7 +87,7 @@ const TimeSlots = ({ doctors, slotMinutes }) => {
   return (
     <Shell name="appointment_time" label="Time" required full>
       {!ready ? (
-        <p className="mb-0 rounded-xl bg-cream px-4 py-3 text-sm text-main-color/60">
+        <p className="mb-0 rounded-xl bg-cream px-4 py-3 text-sm text-main-color/75">
           Choose a doctor and a date to see the free times.
         </p>
       ) : (
@@ -107,7 +107,7 @@ const TimeSlots = ({ doctors, slotMinutes }) => {
             isDisabled={(t) => booked.includes(t)}
           />
           {booked.length > 0 && (
-            <p className="mb-0 mt-2 text-xs text-main-color/50">Crossed-out times are already booked.</p>
+            <p className="mb-0 mt-2 text-xs text-main-color/75">Crossed-out times are already booked.</p>
           )}
         </>
       )}

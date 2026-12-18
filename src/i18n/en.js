@@ -309,6 +309,18 @@ const en = {
     withDoctor: "With Dr. {name}",
     doneHint: "We'll contact you if anything changes.",
     another: "Book another",
+    step1: "Doctor",
+    step2: "Date & time",
+    step3: "Your details",
+    summary: "Your visit",
+    when: "When",
+    withLabel: "With",
+    forLabel: "Visit",
+    summaryEmpty: "Choose a doctor, a day and a time and they will appear here.",
+    summaryFine: "We will confirm your appointment, and contact you if anything changes.",
+    otherDate: "Other date",
+    pickDay: "Day",
+    minutes: "{n} minutes",
   },
 };
 

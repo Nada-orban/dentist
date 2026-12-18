@@ -6,7 +6,7 @@ import { FaTimes, FaEye, FaEyeSlash } from "react-icons/fa";
 import { useT } from "../i18n";
 
 export const inputClass =
-  "w-full rounded-xl border border-main-color/15 bg-cream px-4 py-2.5 text-sm text-main-color outline-none transition placeholder:text-main-color/35 focus:border-primary-color focus:ring-2 focus:ring-primary-color/30";
+  "w-full rounded-xl border border-main-color/15 bg-cream px-4 py-2.5 text-base text-main-color outline-none sm:text-sm transition placeholder:text-main-color/80 focus:border-primary-color focus:ring-2 focus:ring-primary-color/30";
 
 // Turns whatever the API sends back into one readable sentence.
 export const apiErrorText = (err, noServerText = "We couldn't reach the server. Please try again.") => {
@@ -35,14 +35,14 @@ export const FormModal = ({ eyebrow, title, subtitle, onClose, children }) => (
           <DialogTitle className="mb-0 font-display text-2xl text-main-color sm:text-3xl">
             {title}
           </DialogTitle>
-          {subtitle && <p className="mb-0 mt-1 text-sm text-main-color/60">{subtitle}</p>}
+          {subtitle && <p className="mb-0 mt-1 text-sm text-main-color/75">{subtitle}</p>}
         </div>
         {onClose && (
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="shrink-0 rounded-full p-2.5 text-main-color/50 transition-colors hover:bg-cream hover:text-main-color"
+            className="shrink-0 rounded-full p-2.5 text-main-color/75 transition-colors hover:bg-cream hover:text-main-color"
           >
             <FaTimes />
           </button>
@@ -75,7 +75,7 @@ export const Shell = ({ name, label, required, hint, full, children }) => (
       </label>
     )}
     {children}
-    {hint && <p className="mb-0 mt-1 text-xs text-main-color/50">{hint}</p>}
+    {hint && <p className="mb-0 mt-1 text-xs text-main-color/75">{hint}</p>}
     {name && (
       <ErrorMessage name={name} component="p" className="mb-0 mt-1 text-xs text-red-600" />
     )}
@@ -128,8 +128,8 @@ export const ListField = ({ name, label, hint, full, placeholder }) => {
 };
 
 // Tap-to-select chips (days of the week, time slots...).
-export const ChipGroup = ({ options, value, onToggle, isDisabled }) => (
-  <div className="flex flex-wrap gap-2">
+export const ChipGroup = ({ options, value, onToggle, isDisabled, stack }) => (
+  <div className={stack ? "flex flex-col gap-2 sm:flex-row sm:flex-wrap" : "flex flex-wrap gap-2"}>
     {options.map((opt) => {
       const { key, label } = typeof opt === "string" ? { key: opt, label: opt } : opt;
       const selected = Array.isArray(value) ? value.includes(key) : value === key;
@@ -140,7 +140,8 @@ export const ChipGroup = ({ options, value, onToggle, isDisabled }) => (
           type="button"
           disabled={disabled}
           onClick={() => onToggle(key)}
-          className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+          className={`min-h-[44px] rounded-full border px-4 py-1.5 text-sm transition-colors sm:min-h-0 ${
+            stack ? "w-full rounded-xl text-start sm:w-auto sm:rounded-full sm:text-center" : ""} ${
             selected
               ? "border-main-color bg-main-color text-white"
               : disabled
@@ -221,7 +222,7 @@ export const PasswordField = ({ name, label, required, hint, full, autoComplete,
           type="button"
           aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")}
           onClick={() => setShow((v) => !v)}
-          className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-main-color/50 hover:text-main-color"
+          className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-main-color/75 hover:text-main-color"
         >
           {show ? <FaEyeSlash /> : <FaEye />}
         </button>

@@ -184,7 +184,7 @@ function AddDoctor({ doctor, onClose, onSaved }) {
               <TextAreaField name="bio" label="Short bio" placeholder="A few lines patients will read about the doctor" />
 
               <SectionTitle>Doctor sign-in (optional)</SectionTitle>
-              <p className="mb-0 text-sm text-main-color/60 sm:col-span-2">
+              <p className="mb-0 text-sm text-main-color/75 sm:col-span-2">
                 Give the doctor a username and password so they can sign in and see only their own appointments.
                 {editing && doctor.login_username ? " Leave the password empty to keep the current one." : ""}
               </p>

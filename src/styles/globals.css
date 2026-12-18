@@ -91,8 +91,8 @@
 
 body {
   background-color: #F5F4F0;
-  color: #363F40;
-  font-family: Inter, system-ui, sans-serif;
+  color: #1F2A2B;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
   /* color: rgb(var(--foreground-rgb));
   background: linear-gradient(
       to bottom,
@@ -107,13 +107,34 @@ h2 {
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 500;
 }
+/* No orphan words on the last line of a heading. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+::selection {
+  background: #f0e6c6;
+  color: #1f2a2b;
+}
+:focus-visible {
+  outline: 3px solid #8a6d1f;
+  outline-offset: 2px;
+}
+/* On dark surfaces the focus ring and highlight switch to the light gold. */
+.bg-main-color :focus-visible {
+  outline-color: #d9be6c;
+}
 .eyebrow {
-  @apply text-[11px] uppercase tracking-[0.3em] text-primary-color font-medium;
+  @apply text-xs uppercase tracking-[0.3em] text-primary-color font-medium;
 }
 .serif-em {
   font-family: "Playfair Display", Georgia, serif;
-  font-style: italic;
   @apply text-primary-color;
+}
+/* The gold highlight uses the lighter gold on dark sections. */
+.bg-main-color .serif-em {
+  @apply text-gold-light;
 }
 
 /* One shared side spacing (20px) for every .container, so the navbar and the
@@ -134,7 +155,7 @@ html[lang="ar"] h3,
 html[lang="ar"] h4,
 html[lang="ar"] .font-display,
 html[lang="ar"] .serif-em {
-  font-family: "Cairo", "Inter", system-ui, sans-serif;
+  font-family: "Cairo", "Hanken Grotesk", system-ui, sans-serif;
 }
 html[lang="ar"] h1,
 html[lang="ar"] h2 {
@@ -162,7 +183,7 @@ html[lang="ar"] {
   font-size: 17px;
 }
 html[lang="ar"] .eyebrow,
-html[lang="ar"] [class*="text-[11px]"],
-html[lang="ar"] [class*="text-[10px]"] {
+html[lang="ar"] [class*="text-xs"],
+html[lang="ar"] [class*="text-xs"] {
   font-size: 0.8rem !important;
 }

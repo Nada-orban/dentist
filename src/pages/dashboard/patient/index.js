@@ -14,7 +14,7 @@ const asText = (v) => (Array.isArray(v) ? v.join(", ") : v) || "None";
 
 const Detail = ({ label, value }) => (
   <div>
-    <dt className="mb-0.5 text-[10px] uppercase tracking-[0.2em] text-main-color/50">{label}</dt>
+    <dt className="mb-0.5 text-xs uppercase tracking-[0.2em] text-main-color/75">{label}</dt>
     <dd className="mb-0 text-sm text-main-color">{value}</dd>
   </div>
 );
@@ -57,7 +57,7 @@ function Patients() {
 
       <div className="mb-6 rounded-2xl bg-white p-4 shadow-sm">
         <div className="relative w-full md:w-80">
-          <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-main-color/40" size={13} />
+          <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-main-color/75" size={13} />
           <input
             type="text"
             value={query}
@@ -69,9 +69,9 @@ function Patients() {
       </div>
 
       {loading ? (
-        <p className="py-12 text-center text-main-color/60">Loading patients…</p>
+        <p className="py-12 text-center text-main-color/75">Loading patients…</p>
       ) : rows.length === 0 ? (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           No patients found.
         </p>
       ) : (
@@ -86,10 +86,10 @@ function Patients() {
                   <h3 className="mb-1 truncate font-display text-xl text-main-color">
                     {patient.patient_name}
                   </h3>
-                  <p className="mb-0 flex items-center gap-2 text-sm text-main-color/70">
+                  <p className="mb-0 flex items-center gap-2 text-sm text-main-color/80">
                     <FaPhoneAlt className="text-primary-color" size={11} /> {patient.phone}
                   </p>
-                  <p className="mb-0 flex items-center gap-2 truncate text-sm text-main-color/70">
+                  <p className="mb-0 flex items-center gap-2 truncate text-sm text-main-color/80">
                     <IoMail className="text-primary-color" /> {patient.email}
                   </p>
                 </div>

@@ -12,7 +12,7 @@ function Settings() {
           <FaCog size={26} />
         </div>
         <h2 className="mb-2 font-display text-3xl text-main-color">Coming soon</h2>
-        <p className="mb-0 text-main-color/60">We're still working on this page. It will be available soon.</p>
+        <p className="mb-0 text-main-color/75">We're still working on this page. It will be available soon.</p>
       </div>
     </DashboardLayout>
   );

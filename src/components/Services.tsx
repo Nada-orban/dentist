@@ -18,7 +18,7 @@ function Services() {
             {t('servicesSection.titleA')}
             <span className="serif-em">{t('servicesSection.titleB')}</span>
           </h2>
-          <p className="text-main-color/70 mt-5 leading-relaxed">{t('servicesSection.text')}</p>
+          <p className="text-main-color/80 mt-5 leading-relaxed [text-wrap:pretty]">{t('servicesSection.text')}</p>
           <Link
             href="/services"
             className="group inline-flex items-center gap-3 mt-8 bg-main-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"

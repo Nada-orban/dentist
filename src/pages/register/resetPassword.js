@@ -73,7 +73,7 @@ function ResetPassword() {
   if (done) {
     content = (
       <Panel icon={FaCheck} tone="good" title={t("auth.reset.doneTitle")}>
-        <p className="mb-6 text-main-color/70">{t("auth.reset.doneText")}</p>
+        <p className="mb-6 text-main-color/80">{t("auth.reset.doneText")}</p>
         <Link href="/register/signIn" className={gold}>
           {t("auth.reset.signIn")} <ArrowIcon size={11} />
         </Link>
@@ -82,7 +82,7 @@ function ResetPassword() {
   } else if (router.isReady && (!uid || !token || linkBroken)) {
     content = (
       <Panel icon={FaExclamationTriangle} tone="bad" title={t("auth.reset.brokenTitle")}>
-        <p className="mb-6 text-main-color/70">{t("auth.reset.brokenText")}</p>
+        <p className="mb-6 text-main-color/80">{t("auth.reset.brokenText")}</p>
         <Link href="/register/forgotPassword" className={gold}>
           {t("auth.reset.newLink")} <ArrowIcon size={11} />
         </Link>
@@ -93,7 +93,7 @@ function ResetPassword() {
       <>
         <p className="eyebrow mb-3">{t("auth.reset.eyebrow")}</p>
         <h1 className="mb-2 text-4xl text-main-color">{t("auth.reset.title")}</h1>
-        <p className="mb-8 text-main-color/60">{t("auth.reset.text")}</p>
+        <p className="mb-8 text-main-color/75">{t("auth.reset.text")}</p>
         <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
           <Formik
             initialValues={{ password: "", confirm_password: "" }}

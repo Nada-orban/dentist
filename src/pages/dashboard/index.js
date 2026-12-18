@@ -26,7 +26,7 @@ const StatCard = ({ icon: Icon, label, value }) => (
     </div>
     <div>
       <p className="mb-0 font-display text-3xl leading-none text-main-color">{value}</p>
-      <p className="mb-0 mt-1 text-sm text-main-color/60">{label}</p>
+      <p className="mb-0 mt-1 text-sm text-main-color/75">{label}</p>
     </div>
   </div>
 );
@@ -44,11 +44,11 @@ const AppointmentRow = ({ a }) => {
     >
       <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-main-color text-white">
         <span className="font-display text-lg leading-none">{day}</span>
-        <span className="text-[10px] uppercase tracking-wider text-white/70">{month}</span>
+        <span className="text-xs uppercase tracking-wider text-white/70">{month}</span>
       </div>
       <div className="min-w-0 flex-1">
         <p className="mb-0 truncate font-medium">{a.full_name}</p>
-        <p className="mb-0 truncate text-sm text-main-color/60">
+        <p className="mb-0 truncate text-sm text-main-color/75">
           {[visitLabel(a.visit_type), a.message].filter(Boolean).join(" · ") || "No notes"}
         </p>
       </div>
@@ -80,7 +80,7 @@ const Panel = ({ title, link, children }) => (
 );
 
 const Empty = ({ children }) => (
-  <p className="mb-0 rounded-xl bg-cream px-4 py-6 text-center text-sm text-main-color/60">
+  <p className="mb-0 rounded-xl bg-cream px-4 py-6 text-center text-sm text-main-color/75">
     {children}
   </p>
 );

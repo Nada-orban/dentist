@@ -12,13 +12,14 @@ const config: Config = {
     extend: {
       fontFamily: {
         display: ['"Playfair Display"', "Georgia", "serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["Hanken Grotesk", "system-ui", "sans-serif"],
       },
       colors: {
-        "primary-color": "#A88B35",
-        "dark-primary-color": "#8E742A",
+        "primary-color": "#8A6D1F", // text-safe gold (4.9:1 on cream, white text on it passes AA)
+        "dark-primary-color": "#6F5718",
+        "gold-light": "#D9BE6C", // gold for text on dark backgrounds
         "secondary-color": "#C0C1C5",
-        "main-color": "#363F40",
+        "main-color": "#1F2A2B",
         "light-main-color": "#9AA9AA",
         "cream": "#F5F4F0",
 

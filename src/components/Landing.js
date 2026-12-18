@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { FaPhoneAlt, FaTooth, FaUserMd, FaRegHeart, FaRegSmile } from "react-icons/fa";
+import { FaPhoneAlt, FaTooth, FaUserMd, FaRegHeart, FaRegSmile, FaRegClock } from "react-icons/fa";
 import { useT } from "../i18n";
 import { PHONE } from "../data/clinic";
 import { useClinicSettings } from "../utils/clinicSettings";
@@ -18,6 +18,7 @@ function Landing() {
   const { t } = useT();
   const { settings: clinic } = useClinicSettings();
   const phone = clinic.clinic_phone || PHONE;
+  const hours = clinic.opening_hours;
   return (
     <>
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-main-color ">
@@ -27,15 +28,15 @@ function Landing() {
           alt={t("hero.imageAlt")}
           className="absolute inset-0 w-full h-full object-cover object-[70%_center] rtl:-scale-x-100"
         />
-        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-main-color/95 via-main-color/70 to-main-color/10" />
+        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-main-color/90 via-main-color/60 to-transparent" />
 
         <div className="relative z-10 container mx-auto px-6 pt-40 pb-20">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-white/80 mb-6">{t("hero.eyebrow")}</p>
+          <p className="eyebrow mb-6 !text-gold-light">{t("hero.eyebrow")}</p>
           <h1 className="text-white text-4xl md:text-6xl leading-tight max-w-2xl">
             {t("hero.titleA")}
             <span className="serif-em">{t("hero.titleB")}</span>
           </h1>
-          <p className="text-white/85 mt-6 max-w-md leading-relaxed">{t("hero.text")}</p>
+          <p className="text-white mt-6 max-w-md leading-relaxed">{t("hero.text")}</p>
           <div className="flex flex-wrap items-center gap-4 mt-10">
             <Link
               href="/booking"
@@ -51,6 +52,13 @@ function Landing() {
               <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
             </a>
           </div>
+          <ul className="m-0 mt-10 flex list-none flex-col gap-2 p-0 text-sm text-white/90">
+            {hours && (
+              <li className="flex items-center gap-3">
+                <FaRegClock className="shrink-0 text-gold-light" /> {hours}
+              </li>
+            )}
+          </ul>
         </div>
       </section>
 
@@ -61,7 +69,7 @@ function Landing() {
               <Icon className="text-primary-color text-2xl mt-1 shrink-0" />
               <div>
                 <p className="font-semibold text-sm mb-0">{t(`features.${key}.title`)}</p>
-                <p className="text-xs text-main-color/60 mb-0">{t(`features.${key}.text`)}</p>
+                <p className="text-sm text-main-color/75 mb-0">{t(`features.${key}.text`)}</p>
               </div>
             </div>
           ))}

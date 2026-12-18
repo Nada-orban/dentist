@@ -93,14 +93,14 @@ function Appointment() {
     <DashboardLayout>
       <Link
         href="/dashboard/appointments"
-        className="mb-6 inline-flex items-center gap-2 text-sm text-main-color/70 no-underline hover:text-primary-color"
+        className="mb-6 inline-flex items-center gap-2 text-sm text-main-color/80 no-underline hover:text-primary-color"
       >
         <FaArrowLeft size={11} /> All appointments
       </Link>
 
-      {status === "loading" && <p className="text-main-color/60">Loading…</p>}
+      {status === "loading" && <p className="text-main-color/75">Loading…</p>}
       {status === "missing" && (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           This appointment could not be found.
         </p>
       )}
@@ -129,7 +129,7 @@ function Appointment() {
           <dl className="mb-0 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
             {FIELDS.map(({ key, label, type }) => (
               <div key={key}>
-                <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">{label}</dt>
+                <dt className="mb-1 text-xs uppercase tracking-[0.2em] text-main-color/75">{label}</dt>
                 <dd className="mb-0">
                   {editMode ? (
                     <input
@@ -152,7 +152,7 @@ function Appointment() {
               </div>
             )}
             <div className="sm:col-span-2">
-              <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">New or existing patient</dt>
+              <dt className="mb-1 text-xs uppercase tracking-[0.2em] text-main-color/75">New or existing patient</dt>
               <dd className="mb-0">
                 {editMode ? (
                   <select
@@ -171,7 +171,7 @@ function Appointment() {
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">Type of visit</dt>
+              <dt className="mb-1 text-xs uppercase tracking-[0.2em] text-main-color/75">Type of visit</dt>
               <dd className="mb-0">
                 {editMode ? (
                   <select
@@ -193,7 +193,7 @@ function Appointment() {
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-main-color/50">Message</dt>
+              <dt className="mb-1 text-xs uppercase tracking-[0.2em] text-main-color/75">Message</dt>
               <dd className="mb-0">
                 {editMode ? (
                   <textarea

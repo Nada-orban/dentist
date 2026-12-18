@@ -33,8 +33,8 @@ const card = 'm-0 w-full md:flex-1 md:max-w-[420px] min-w-0'
 
 function Label({ children, icon }: { children: React.ReactNode; icon: React.ReactNode }) {
   return (
-    <figcaption className="mt-4 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/60">
-      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-color text-white text-[10px]">
+    <figcaption className="mt-4 flex items-center gap-2 text-sm text-white/80">
+      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-color text-white text-xs">
         {icon}
       </span>
       {children}
@@ -48,21 +48,15 @@ function Feedback() {
     <section className="bg-cream py-20 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-[2rem] bg-main-color px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
-          {/* soft gold glow decoration */}
-          <div className="pointer-events-none absolute -top-32 -end-32 h-96 w-96 rounded-full bg-primary-color/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-40 -start-24 h-96 w-96 rounded-full bg-primary-color/10 blur-3xl" />
-
           <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.3em] text-primary-color font-medium mb-4">
-                {t('stories.eyebrow')}
-              </p>
+              <p className="eyebrow mb-4 !text-gold-light">{t('stories.eyebrow')}</p>
               <h2 className="text-4xl lg:text-5xl leading-tight mb-0 text-white">
                 {t('stories.titleA')}<span className="serif-em">{t('stories.titleB')}</span>
               </h2>
             </div>
             <div className="md:max-w-sm">
-              <p className="text-white/70 leading-relaxed">
+              <p className="text-white/85 leading-relaxed">
                 {t('stories.text')}
               </p>
               <Link
@@ -113,7 +107,7 @@ function Feedback() {
                       href={v.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white/60 hover:text-white no-underline"
+                      className="text-white/80 hover:text-white no-underline"
                     >
                       {t(v.label)}
                     </a>

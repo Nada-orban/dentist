@@ -10,7 +10,7 @@ export const ConfirmModal = ({ show, onHide, onConfirm, message }) => {
           <FaTrashAlt size={20} />
         </div>
         <h5 className="mb-2 font-display text-2xl text-main-color">Confirm deletion</h5>
-        <p className="mb-6 text-sm text-main-color/70">{message}</p>
+        <p className="mb-6 text-sm text-main-color/80">{message}</p>
         <div className="flex justify-center gap-3">
           <button
             type="button"

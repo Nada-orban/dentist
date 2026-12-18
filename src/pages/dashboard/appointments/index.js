@@ -112,7 +112,7 @@ function Appointments() {
 
       <div className="mb-5 flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-sm sm:mb-6 sm:gap-4 sm:p-4 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full md:w-80">
-          <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-main-color/40" size={13} />
+          <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-main-color/75" size={13} />
           <input
             type="text"
             value={query}
@@ -140,9 +140,9 @@ function Appointments() {
       </div>
 
       {loading ? (
-        <p className="py-12 text-center text-main-color/60">Loading appointments…</p>
+        <p className="py-12 text-center text-main-color/75">Loading appointments…</p>
       ) : rows.length === 0 ? (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           No appointments found.
         </p>
       ) : (
@@ -157,9 +157,9 @@ function Appointments() {
                 className="relative flex items-stretch gap-3 rounded-2xl bg-white p-3 shadow-sm transition-shadow hover:shadow-md sm:gap-4 sm:p-4"
               >
                 <div className="flex w-14 shrink-0 flex-col items-center justify-center self-start rounded-xl bg-main-color py-3 text-white sm:w-16">
-                  <span className="text-[10px] uppercase tracking-wider text-white/70">{weekday}</span>
+                  <span className="text-xs uppercase tracking-wider text-white/70">{weekday}</span>
                   <span className="font-display text-2xl leading-none">{day}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-white/70">{month}</span>
+                  <span className="text-xs uppercase tracking-wider text-white/70">{month}</span>
                 </div>
 
                 <Link
@@ -175,12 +175,12 @@ function Appointments() {
                       {STATUS_LABEL[status]}
                     </span>
                   </div>
-                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/70">
+                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/80">
                     <FaRegClock className="text-primary-color" size={12} />
                     {fmtTime(reservation.appointment_time)}
                     {doctor?.full_name && <span>· Dr. {doctor.full_name.replace(/^dr\.?\s+/i, "")}</span>}
                   </p>
-                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/70">
+                  <p className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-main-color/80">
                     <FaPhoneAlt className="text-primary-color" size={11} />
                     {reservation.phone}
                     {reservation.age ? <span>· {reservation.age} yrs</span> : null}
@@ -196,7 +196,7 @@ function Appointments() {
                     </span>
                   )}
                   {reservation.message && (
-                    <p className="mb-0 mt-2 line-clamp-2 break-words rounded-lg bg-cream px-3 py-1.5 text-sm text-main-color/70">
+                    <p className="mb-0 mt-2 line-clamp-2 break-words rounded-lg bg-cream px-3 py-1.5 text-sm text-main-color/80">
                       {reservation.message}
                     </p>
                   )}
@@ -206,7 +206,7 @@ function Appointments() {
                   type="button"
                   aria-label={`Delete appointment for ${reservation.full_name}`}
                   onClick={() => handleDeleteClick(reservation)}
-                  className="absolute right-2 top-2 h-9 w-9 shrink-0 rounded-full text-main-color/40 transition-colors hover:bg-red-50 hover:text-red-500 sm:static sm:self-start"
+                  className="absolute right-2 top-2 h-9 w-9 shrink-0 rounded-full text-main-color/75 transition-colors hover:bg-red-50 hover:text-red-500 sm:static sm:self-start"
                 >
                   <FaTrashAlt className="mx-auto" size={14} />
                 </button>

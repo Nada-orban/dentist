@@ -162,7 +162,7 @@ export default function Example() {
                                 <span className="block text-sm font-semibold leading-tight transition-colors group-hover/item:text-primary-color">
                                   {s.title}
                                 </span>
-                                <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-main-color/60">
+                                <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-main-color/75">
                                   {s.summary}
                                 </span>
                               </span>
@@ -170,7 +170,7 @@ export default function Example() {
                           ))}
                         </div>
                         <div className="mt-2 flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
-                          <span className="text-xs text-main-color/60">{t("nav.notSure")}</span>
+                          <span className="text-xs text-main-color/75">{t("nav.notSure")}</span>
                           <Link
                             href="/services"
                             onClick={() => close()}

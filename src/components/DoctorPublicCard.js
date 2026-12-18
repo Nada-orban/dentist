@@ -38,7 +38,7 @@ const DoctorPublicCard = ({ doctor, compact = false }) => {
         <h3 className="mb-0 font-display text-2xl text-main-color">{fullName}</h3>
 
         {!compact && doctor.bio && (
-          <p className="mb-0 mt-3 line-clamp-3 text-sm leading-relaxed text-main-color/70">{doctor.bio}</p>
+          <p className="mb-0 mt-3 line-clamp-3 text-sm leading-relaxed text-main-color/80">{doctor.bio}</p>
         )}
 
         {!compact && (
@@ -53,7 +53,7 @@ const DoctorPublicCard = ({ doctor, compact = false }) => {
               </div>
             )}
             {doctor.start_time && doctor.end_time && (
-              <p className="mb-0 flex items-center gap-2 text-sm text-main-color/70">
+              <p className="mb-0 flex items-center gap-2 text-sm text-main-color/80">
                 <FaRegClock className="text-primary-color" size={12} />
                 <span>
                   {formatTime(doctor.start_time)} – {formatTime(doctor.end_time)}

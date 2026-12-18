@@ -312,6 +312,18 @@ const ar = {
     withDoctor: "مع د. {name}",
     doneHint: "سنتواصل معك إذا حدث أي تغيير.",
     another: "حجز موعد آخر",
+    step1: "الطبيب",
+    step2: "التاريخ والوقت",
+    step3: "بياناتك",
+    summary: "زيارتك",
+    when: "الموعد",
+    withLabel: "مع",
+    forLabel: "سبب الزيارة",
+    summaryEmpty: "اختر الطبيب واليوم والوقت لتظهر هنا.",
+    summaryFine: "سنؤكد موعدك ونتواصل معك إذا تغيّر أي شيء.",
+    otherDate: "تاريخ آخر",
+    pickDay: "اليوم",
+    minutes: "{n} دقيقة",
   },
 };
 

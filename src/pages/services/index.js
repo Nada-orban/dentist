@@ -39,7 +39,7 @@ export default function ServicesPage() {
               </div>
               <div className="p-6">
                 <h2 className="text-2xl mb-2">{s.title}</h2>
-                <p className="text-main-color/70 text-sm leading-relaxed">{s.summary}</p>
+                <p className="text-main-color/80 text-sm leading-relaxed">{s.summary}</p>
                 <span className="inline-flex items-center gap-2 text-sm text-primary-color">
                   {t("servicesPage.learnMore")} <ArrowIcon size={11} />
                 </span>

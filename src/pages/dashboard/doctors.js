@@ -75,9 +75,9 @@ function DoctorsAdmin() {
       )}
 
       {loading ? (
-        <p className="py-12 text-center text-main-color/60">Loading doctors…</p>
+        <p className="py-12 text-center text-main-color/75">Loading doctors…</p>
       ) : doctors.length === 0 ? (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">No doctors yet.</p>
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">No doctors yet.</p>
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {doctors.map((doctor) => (

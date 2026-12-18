@@ -9,9 +9,9 @@ import { useClinicSettings } from '../utils/clinicSettings'
 import ArrowIcon from './ArrowIcon'
 
 const heading =
-  'text-[11px] uppercase tracking-[0.3em] text-primary-color font-medium mb-5'
+  'text-sm uppercase tracking-[0.2em] text-gold-light font-medium mb-5'
 const linkClass =
-  'text-white/70 hover:text-white no-underline text-sm transition-colors'
+  'text-white/80 hover:text-white no-underline text-sm transition-colors'
 
 export default function Footer() {
   const { t, locale, isArabic } = useT()
@@ -35,7 +35,7 @@ export default function Footer() {
         <div className="container mx-auto px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-start">
           <div>
             <h2 className="text-white text-3xl md:text-4xl mb-1">{t('footer.ctaTitle')}</h2>
-            <p className="text-white/85 mb-0">{t('footer.ctaText')}</p>
+            <p className="text-white mb-0">{t('footer.ctaText')}</p>
           </div>
           <Link
             href="/booking"
@@ -54,7 +54,7 @@ export default function Footer() {
             <Link href="/" className="inline-block mb-5">
               <img src="/logo-light.png" alt={t('brand')} className="h-24 w-auto" />
             </Link>
-            <p className="text-white/70 text-sm leading-relaxed mb-0 max-w-xs">{t('footer.about')}</p>
+            <p className="text-white/80 text-sm leading-relaxed mb-0 max-w-xs">{t('footer.about')}</p>
           </div>
 
           <div>
@@ -86,14 +86,14 @@ export default function Footer() {
           <div>
             <h6 className={heading}>{t('footer.visitUs')}</h6>
             <ul className="list-none p-0 m-0 space-y-4">
-              <li className="flex gap-3 text-sm text-white/70 leading-relaxed">
-                <FaMapMarkerAlt className="text-primary-color mt-1 shrink-0" />
+              <li className="flex gap-3 text-sm text-white/80 leading-relaxed">
+                <FaMapMarkerAlt className="text-gold-light mt-1 shrink-0" />
                 <a href={MAPS_LINK} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {address}
                 </a>
               </li>
               <li className="flex gap-3 items-center">
-                <FaPhoneAlt className="text-primary-color shrink-0" />
+                <FaPhoneAlt className="text-gold-light shrink-0" />
                 <a href={`tel:${phone}`} className={linkClass}>
                   <span className="ltr-text">{phone}</span>
                 </a>
@@ -103,12 +103,12 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10">
-          <div className="container mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-white/50">
+          <div className="container mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between gap-2 text-sm text-white/80">
             <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
             <span>
               {t('footer.websiteBy')}{' '}
               <a
-                className="text-primary-color no-underline hover:underline"
+                className="text-gold-light no-underline hover:underline"
                 href="https://nadasamir.vercel.app/"
               >
                 Nada Orban

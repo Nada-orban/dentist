@@ -24,7 +24,7 @@ export default function AuthLayout({ children, wide = false }) {
         </Link>
 
         <div className="relative z-10 max-w-md">
-          <p className="mb-4 text-[11px] uppercase tracking-[0.3em] text-white/70">{t("brand")}</p>
+          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-white/70">{t("brand")}</p>
           <h2 className="mb-6 text-4xl leading-tight text-white">
             {t("hero.titleA")}
             <span className="serif-em">{t("hero.titleB")}</span>
@@ -32,7 +32,7 @@ export default function AuthLayout({ children, wide = false }) {
           <ul className="m-0 list-none space-y-3 p-0">
             {perks.map((perk) => (
               <li key={perk} className="flex items-center gap-3 text-sm text-white/85">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-color text-[10px] text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-color text-xs text-white">
                   <FaCheck />
                 </span>
                 {perk}
@@ -50,7 +50,7 @@ export default function AuthLayout({ children, wide = false }) {
           <div className="ms-auto flex items-center gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm text-main-color/70 no-underline transition-colors hover:text-primary-color"
+              className="inline-flex items-center gap-2 text-sm text-main-color/80 no-underline transition-colors hover:text-primary-color"
             >
               <FaArrowLeft size={11} className="rtl:rotate-180" /> {t("auth.backToWebsite")}
             </Link>

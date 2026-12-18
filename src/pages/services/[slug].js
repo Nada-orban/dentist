@@ -43,7 +43,7 @@ export default function ServicePage({ slug }) {
               · {service.title}
             </p>
             <h1 className="text-4xl md:text-5xl text-main-color">{service.title}</h1>
-            <p className="text-main-color/70 mt-5 max-w-xl leading-relaxed">{service.summary}</p>
+            <p className="text-main-color/80 mt-5 max-w-xl leading-relaxed">{service.summary}</p>
             <Link
               href="/booking"
               className="group inline-flex items-center gap-3 mt-8 bg-primary-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"

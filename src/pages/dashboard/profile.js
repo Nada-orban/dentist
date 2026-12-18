@@ -148,7 +148,7 @@ function EditProfile({ me, doctor, onClose, onSaved }) {
                 <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
                 Available for bookings
               </label>
-              <p className="mb-0 text-xs text-main-color/50">
+              <p className="mb-0 text-xs text-main-color/75">
                 Name and specialization are changed by clinic staff.
               </p>
             </>
@@ -264,9 +264,9 @@ function Profile() {
   return (
     <DashboardLayout>
       {loading ? (
-        <p className="py-12 text-center text-main-color/60">Loading profile…</p>
+        <p className="py-12 text-center text-main-color/75">Loading profile…</p>
       ) : failed || !me ? (
-        <p className="rounded-2xl bg-white py-12 text-center text-main-color/60 shadow-sm">
+        <p className="rounded-2xl bg-white py-12 text-center text-main-color/75 shadow-sm">
           We couldn't load your profile. Please refresh the page.
         </p>
       ) : (
@@ -373,14 +373,14 @@ function Profile() {
             {/* Calendar */}
             <section className={`${card} xl:col-span-2`}>
               <div className="mb-4 flex items-center justify-between border-b border-main-color/10 pb-4">
-                <button type="button" aria-label="Previous week" onClick={() => setWeekStart(addDays(weekStart, -7))} className="rounded-full p-2.5 text-main-color/50 hover:bg-cream hover:text-main-color">
+                <button type="button" aria-label="Previous week" onClick={() => setWeekStart(addDays(weekStart, -7))} className="rounded-full p-2.5 text-main-color/75 hover:bg-cream hover:text-main-color">
                   <FaChevronLeft size={12} />
                 </button>
                 <div className="text-center">
                   <p className="eyebrow mb-0.5">{doctor ? "My calendar" : "Clinic calendar"}</p>
                   <p className="mb-0 font-display text-2xl text-main-color">{monthLabel}</p>
                 </div>
-                <button type="button" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))} className="rounded-full p-2.5 text-main-color/50 hover:bg-cream hover:text-main-color">
+                <button type="button" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))} className="rounded-full p-2.5 text-main-color/75 hover:bg-cream hover:text-main-color">
                   <FaChevronRight size={12} />
                 </button>
               </div>
@@ -400,7 +400,7 @@ function Profile() {
                       }`}
                     >
                       <span className="text-lg font-semibold">{d.getDate()}</span>
-                      <span className="text-[11px]">{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
+                      <span className="text-xs">{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
                       {count > 0 && (
                         <span className={`mt-1 h-1.5 w-1.5 rounded-full ${active ? "bg-primary-color" : "bg-primary-color"}`} title={`${count} appointment${count > 1 ? "s" : ""}`} />
                       )}
@@ -419,14 +419,14 @@ function Profile() {
                     return (
                       <div
                         key={h}
-                        className={`rounded-xl px-3 py-2.5 text-center text-sm ${booked.length ? "bg-main-color text-white" : "bg-cream text-main-color/70"}`}
+                        className={`rounded-xl px-3 py-2.5 text-center text-sm ${booked.length ? "bg-main-color text-white" : "bg-cream text-main-color/80"}`}
                       >
                         <div>{slotLabel(h)}</div>
                         {booked.map((b) => (
                           <div key={b.id} className="mt-1 text-left">
                             <div className="truncate text-xs font-medium">{b.full_name}</div>
                             {(b.visit_type || b.message) && (
-                              <div className="text-[11px] leading-snug text-white/80">
+                              <div className="text-xs leading-snug text-white/80">
                                 {[visitLabel(b.visit_type), b.message].filter(Boolean).join(" · ")}
                               </div>
                             )}
@@ -437,21 +437,21 @@ function Profile() {
                   })}
                 </div>
               ) : (
-                <p className="mb-0 rounded-xl bg-cream py-5 text-center text-sm text-main-color/60">Not working on this day.</p>
+                <p className="mb-0 rounded-xl bg-cream py-5 text-center text-sm text-main-color/75">Not working on this day.</p>
               )}
 
               {dayAppointments.length === 0 && works(selectedDate) && (
-                <p className="mb-0 mt-4 text-sm text-main-color/50">No appointments on this day.</p>
+                <p className="mb-0 mt-4 text-sm text-main-color/75">No appointments on this day.</p>
               )}
             </section>
 
             {/* About */}
             <section className={card}>
               <h2 className="mb-4 font-display text-2xl text-main-color">About</h2>
-              {doctor?.bio && <p className="mb-4 text-sm italic leading-relaxed text-main-color/70">{doctor.bio}</p>}
+              {doctor?.bio && <p className="mb-4 text-sm italic leading-relaxed text-main-color/80">{doctor.bio}</p>}
               <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm text-main-color/80">
                 <li>
-                  <span className="text-main-color/50">Username: </span>
+                  <span className="text-main-color/75">Username: </span>
                   <strong>{me.username}</strong>
                 </li>
                 {email && (
@@ -473,7 +473,7 @@ function Profile() {
                   </li>
                 )}
                 {doctor && (
-                  <li className="text-main-color/60">
+                  <li className="text-main-color/75">
                     {doctor.gender}
                     {doctor.experience_years ? ` · ${doctor.experience_years} years of experience` : ""}
                   </li>
@@ -481,10 +481,10 @@ function Profile() {
               </ul>
               {doctor && (
                 <>
-                  <p className="mb-2 mt-5 text-xs uppercase tracking-widest text-main-color/50">Working days</p>
+                  <p className="mb-2 mt-5 text-xs uppercase tracking-widest text-main-color/75">Working days</p>
                   <div className="flex flex-wrap gap-1.5">
                     {DAYS_SHORT.map(({ key, label }) => (
-                      <span key={key} className={`rounded-full px-3 py-1 text-xs ${days.includes(key) ? "bg-main-color text-white" : "bg-cream text-main-color/35"}`}>
+                      <span key={key} className={`rounded-full px-3 py-1 text-xs ${days.includes(key) ? "bg-main-color text-white" : "bg-cream text-main-color/75"}`}>
                         {label}
                       </span>
                     ))}
@@ -498,7 +498,7 @@ function Profile() {
           <section className={card}>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
               <h2 className="mb-0 font-display text-2xl text-main-color">Weekly Schedule</h2>
-              <p className="mb-0 text-xs text-main-color/50">
+              <p className="mb-0 text-xs text-main-color/75">
                 <span className="text-main-color">•</span> free · <span className="text-primary-color">✕</span> booked · blank = day off
               </p>
             </div>
@@ -512,9 +512,9 @@ function Profile() {
                 </div>
                 <div className="grid min-w-0 flex-1 grid-cols-7 text-center">
                   {weekDays.map((d) => (
-                    <div key={iso(d)} className="flex h-11 flex-col items-center justify-center text-[11px] leading-tight text-main-color/50">
+                    <div key={iso(d)} className="flex h-11 flex-col items-center justify-center text-xs leading-tight text-main-color/75">
                       <span>{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
-                      <span className="font-medium text-main-color/70">{d.getDate()}</span>
+                      <span className="font-medium text-main-color/80">{d.getDate()}</span>
                     </div>
                   ))}
                   {hours.map((h) =>

@@ -88,7 +88,7 @@ function SignUp() {
       </Head>
       <p className="eyebrow mb-2">{t("auth.signUp.eyebrow")}</p>
       <h1 className="mb-1 text-3xl text-main-color sm:text-4xl">{t("auth.signUp.title")}</h1>
-      <p className="mb-5 text-sm text-main-color/60">{t("auth.signUp.text")}</p>
+      <p className="mb-5 text-sm text-main-color/75">{t("auth.signUp.text")}</p>
 
       <div className="rounded-3xl bg-white p-6 shadow-sm">
         <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
@@ -137,7 +137,7 @@ function SignUp() {
         </Formik>
       </div>
 
-      <p className="mb-0 mt-4 text-center text-sm text-main-color/70">
+      <p className="mb-0 mt-4 text-center text-sm text-main-color/80">
         {t("auth.signUp.haveAccount")}{" "}
         <Link href="/register/signIn" className="font-medium text-primary-color no-underline hover:underline">
           {t("auth.signUp.signIn")}
