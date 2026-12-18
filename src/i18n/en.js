@@ -42,6 +42,7 @@ const en = {
     contactUs: "Contact Us",
     login: "Login",
     logout: "Logout",
+    dashboard: "Dashboard",
     bookAppointment: "Book an Appointment",
     bookNow: "Book Now",
     notSure: "Not sure which treatment you need?",

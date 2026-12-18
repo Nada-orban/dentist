@@ -43,6 +43,7 @@ const ar = {
     contactUs: "اتصل بنا",
     login: "تسجيل الدخول",
     logout: "تسجيل الخروج",
+    dashboard: "لوحة التحكم",
     bookAppointment: "احجز موعدًا",
     bookNow: "احجز الآن",
     notSure: "لست متأكدًا من العلاج الذي تحتاجه؟",

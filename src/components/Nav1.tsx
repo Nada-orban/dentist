@@ -38,6 +38,8 @@ export default function Example() {
     }, 300);
   };
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // Doctors and admins get a link to the dashboard.
+  const [isStaff, setIsStaff] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
   const isHome = router.pathname === "/";
@@ -53,6 +55,8 @@ export default function Example() {
 
   useEffect(() => {
     setIsLoggedIn(Boolean(localStorage.getItem("Token1")));
+    const role = localStorage.getItem("UserRole");
+    setIsStaff(role === "admin" || role === "doctor");
   }, []);
 
   const handleLogout = () => {
@@ -60,6 +64,7 @@ export default function Example() {
     localStorage.removeItem("UserRole");
     localStorage.removeItem("UserName");
     setIsLoggedIn(false);
+    setIsStaff(false);
     router.push("/register/signIn");
   };
 
@@ -193,6 +198,11 @@ export default function Example() {
                 {t("nav.contactUs")}
               </Link>
 
+              {isLoggedIn && isStaff && (
+                <Link href="/dashboard" locale="en" className={linkClass}>
+                  {t("nav.dashboard")}
+                </Link>
+              )}
               {isLoggedIn ? (
                 <button type="button" onClick={handleLogout} className={`${linkClass} bg-transparent p-0`}>
                   {t("nav.logout")}
@@ -308,6 +318,11 @@ export default function Example() {
               </Link>
               <div className="flex items-center justify-between text-sm">
                 <LanguageSwitcher tone="dark" />
+                {isLoggedIn && isStaff && (
+                  <Link href="/dashboard" locale="en" onClick={() => closeMenu()} className="text-white no-underline">
+                    {t("nav.dashboard")}
+                  </Link>
+                )}
                 {isLoggedIn ? (
                   <button
                     type="button"
