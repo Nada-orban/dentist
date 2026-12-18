@@ -43,6 +43,7 @@ const en = {
     login: "Login",
     logout: "Logout",
     bookAppointment: "Book an Appointment",
+    bookNow: "Book Now",
     notSure: "Not sure which treatment you need?",
     viewAllServices: "View all services",
     openMenu: "Open menu",

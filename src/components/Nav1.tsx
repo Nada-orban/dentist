@@ -214,7 +214,7 @@ export default function Example() {
                   : "bg-primary-color text-white hover:bg-white hover:!text-main-color"
               }`}
             >
-              {t("nav.bookAppointment")}
+              {t("nav.bookNow")}
             </Link>
           </div>
         </div>
@@ -304,7 +304,7 @@ export default function Example() {
                 onClick={() => closeMenu()}
                 className="block rounded-full bg-primary-color py-3 text-center text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
               >
-                {t("nav.bookAppointment")}
+                {t("nav.bookNow")}
               </Link>
               <div className="flex items-center justify-between text-sm">
                 <LanguageSwitcher tone="dark" />

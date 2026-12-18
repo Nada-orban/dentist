@@ -44,6 +44,7 @@ const ar = {
     login: "تسجيل الدخول",
     logout: "تسجيل الخروج",
     bookAppointment: "احجز موعدًا",
+    bookNow: "احجز الآن",
     notSure: "لست متأكدًا من العلاج الذي تحتاجه؟",
     viewAllServices: "عرض كل الخدمات",
     openMenu: "فتح القائمة",
