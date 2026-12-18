@@ -6,11 +6,42 @@ import { DAYS_SHORT } from "../utils/dashboard";
 import { useT } from "../i18n";
 import ArrowIcon from "./ArrowIcon";
 
-const DoctorPublicCard = ({ doctor, compact = false }) => {
+const DoctorPublicCard = ({ doctor, compact = false, small = false }) => {
   const { t, formatTime, experience, specialization } = useT();
   const days = DAYS_SHORT.filter((d) => (doctor.available_days || []).includes(d.key));
   const name = (doctor.full_name || "").replace(/^dr\.?\s+/i, "");
   const fullName = t("doctors.namePrefix", { name });
+
+  // Small: photo beside the text, used for the rest of the team under the featured doctor.
+  if (small) {
+    return (
+      <article className="group flex h-full overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
+        <div className="relative w-28 shrink-0 overflow-hidden bg-cream sm:w-32">
+          {doctor.profile_image ? (
+            <img src={doctor.profile_image} alt={fullName} className="absolute inset-0 h-full w-full object-cover object-top" />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center font-display text-5xl text-primary-color">
+              {name.charAt(0)}
+            </div>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">
+          <p className="eyebrow mb-1 capitalize !text-[11px]">{specialization(doctor.specialization)}</p>
+          <h3 className="mb-0 font-display text-xl leading-snug text-main-color">{fullName}</h3>
+          {doctor.experience_years > 0 && (
+            <p className="mb-0 mt-1 text-sm text-main-color/75">{experience(doctor.experience_years)}</p>
+          )}
+          <Link
+            href="/booking"
+            className="group/btn mt-3 inline-flex w-fit items-center gap-2 text-sm font-medium text-primary-color no-underline hover:text-dark-primary-color"
+          >
+            {t("doctors.book")}
+            <ArrowIcon size={11} slide="group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1" />
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl">

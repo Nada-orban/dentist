@@ -3,6 +3,8 @@ import Head from "next/head";
 import axios from "axios";
 import API_URL from "../api/config";
 import DoctorPublicCard from "../../components/DoctorPublicCard";
+import FeaturedDoctor from "../../components/FeaturedDoctor";
+import { splitDoctors } from "../../data/clinic";
 import { useT } from "../../i18n";
 
 const getDoctorsUrl = `${API_URL}/api/doctors/`;
@@ -22,6 +24,8 @@ export default function DoctorsPage() {
       })
       .catch(() => setStatus("error"));
   }, []);
+
+  const { featured, others } = splitDoctors(doctors);
 
   return (
     <>
@@ -48,13 +52,23 @@ export default function DoctorsPage() {
             <p className="py-16 text-center text-main-color/75">{t("doctors.empty")}</p>
           )}
           {status === "ready" && doctors.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-6">
-              {doctors.map((doctor) => (
+            <>
+              {featured && (
+                <div className="mb-12">
+                  <FeaturedDoctor doctor={featured} tone="dark" showDays clampBio={false} />
+                </div>
+              )}
+              {featured && others.length > 0 && (
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-main-color/75">{t("doctors.restOfTeam")}</p>
+              )}
+              <div className="flex flex-wrap justify-center gap-6">
+              {others.map((doctor) => (
                 <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
-                  <DoctorPublicCard doctor={doctor} />
+                  <DoctorPublicCard doctor={doctor} small={!!featured} />
                 </div>
               ))}
-            </div>
+              </div>
+            </>
           )}
         </div>
       </section>

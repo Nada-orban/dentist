@@ -4,6 +4,8 @@ import Link from "next/link";
 import axios from "axios";
 import API_URL from "../pages/api/config";
 import DoctorPublicCard from "./DoctorPublicCard";
+import FeaturedDoctor from "./FeaturedDoctor";
+import { splitDoctors } from "../data/clinic";
 import { useT } from "../i18n";
 import ArrowIcon from "./ArrowIcon";
 
@@ -25,6 +27,8 @@ function Doctors() {
       })
       .catch(() => setStatus("error"));
   }, []);
+
+  const { featured, others } = splitDoctors(doctors);
 
   // Loaded fine but the clinic has not listed anyone yet: no empty section.
   if (status === "ready" && !doctors.length) return null;
@@ -55,10 +59,18 @@ function Doctors() {
         {status === "error" && (
           <p role="alert" className="py-12 text-center text-main-color/75">{t("doctors.error")}</p>
         )}
+        {featured && (
+          <div className="mb-10">
+            <FeaturedDoctor doctor={featured} tone="dark" />
+          </div>
+        )}
+        {featured && others.length > 0 && (
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-main-color/75">{t("doctors.alsoInClinic")}</p>
+        )}
         <div className="flex flex-wrap justify-center gap-6">
-          {doctors.slice(0, 3).map((doctor) => (
+          {others.slice(0, 3).map((doctor) => (
             <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
-              <DoctorPublicCard doctor={doctor} compact />
+              <DoctorPublicCard doctor={doctor} compact small={!!featured} />
             </div>
           ))}
         </div>
