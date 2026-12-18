@@ -84,7 +84,7 @@ export default function Example() {
           <Link
             href="/"
             className={`relative flex items-center no-underline transition-all duration-300 ${
-              light ? "py-3 sm:py-2.5" : dark ? "py-3" : "py-3 sm:py-2 sm:ps-5"
+              light ? "py-3" : dark ? "py-3" : "py-3 sm:py-2 sm:ps-5"
             }`}
           >
             <span className="sr-only">{t("brand")}</span>
@@ -94,7 +94,7 @@ export default function Example() {
               aria-hidden="true"
               className={
                 light
-                  ? "relative h-9 sm:h-7 w-auto me-2.5"
+                  ? "relative h-8 xl:h-9 w-auto me-2.5 sm:me-3"
                   : dark
                     ? "relative h-8 xl:h-9 w-auto me-2.5 sm:me-3"
                     : "relative h-9 w-auto me-2.5 sm:me-0 sm:absolute sm:start-0 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-45 sm:h-14 xl:h-20"
@@ -104,7 +104,7 @@ export default function Example() {
               src={light ? "/logo-dark-text.png" : "/logo-text.png"}
               alt={t("brand")}
               className={`relative z-10 w-auto transition-all duration-300 ${
-                light ? "h-7 sm:h-6" : dark ? "h-7 sm:h-8 xl:h-9" : "h-7 sm:h-11 xl:h-12"
+                light ? "h-7 sm:h-8 xl:h-9" : dark ? "h-7 sm:h-8 xl:h-9" : "h-7 sm:h-11 xl:h-12"
               }`}
             />
           </Link>
@@ -208,10 +208,10 @@ export default function Example() {
 
             <Link
               href="/booking"
-              className={`ms-4 xl:ms-6 whitespace-nowrap rounded-full border px-5 py-1.5 text-base no-underline transition-colors ${
+              className={`ms-4 xl:ms-6 whitespace-nowrap rounded-full px-5 py-1.5 text-base font-medium no-underline transition-colors ${
                 light
-                  ? "border-primary-color bg-primary-color text-white hover:bg-dark-primary-color"
-                  : "border-primary-color text-white hover:bg-dark-primary-color hover:text-main-color"
+                  ? "bg-primary-color text-white hover:bg-dark-primary-color"
+                  : "bg-primary-color text-white hover:bg-white hover:!text-main-color"
               }`}
             >
               {t("nav.bookAppointment")}
@@ -302,7 +302,7 @@ export default function Example() {
               <Link
                 href="/booking"
                 onClick={() => closeMenu()}
-                className="block rounded-full bg-primary-color py-3 text-center text-sm font-medium text-white no-underline hover:bg-dark-primary-color"
+                className="block rounded-full bg-primary-color py-3 text-center text-sm font-medium text-white no-underline transition-colors hover:bg-dark-primary-color"
               >
                 {t("nav.bookAppointment")}
               </Link>

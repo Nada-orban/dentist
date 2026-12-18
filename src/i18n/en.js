@@ -42,7 +42,7 @@ const en = {
     contactUs: "Contact Us",
     login: "Login",
     logout: "Logout",
-    bookAppointment: "Book Appointment",
+    bookAppointment: "Book an Appointment",
     notSure: "Not sure which treatment you need?",
     viewAllServices: "View all services",
     openMenu: "Open menu",
