@@ -300,6 +300,9 @@ export default function BookingPage() {
       else if (/already taken/i.test(text)) {
         setError(t("booking.slotTaken"));
         setRefreshKey((k) => k + 1); // reload the free times
+      } else if (/already passed|not available/i.test(text)) {
+        setError(t("booking.timeUnavailable"));
+        setRefreshKey((k) => k + 1);
       } else if (/phone/i.test(text) && /already exists/i.test(text)) setError(t("booking.phoneUsed"));
       else if (!err.response) setError(apiErrorText(err, t("auth.serverDown")));
       else setError(t("booking.failed"));

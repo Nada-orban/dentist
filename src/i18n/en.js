@@ -313,6 +313,7 @@ const en = {
     errTime: "Choose a time",
     failed: "We couldn't book your appointment. Please try again.",
     slotTaken: "That time was just booked by someone else. Please choose another time.",
+    timeUnavailable: "That time is no longer available. Please choose another time.",
     phoneUsed: "A booking with this phone number already exists. Please contact us to change it.",
     tooMany: "Too many bookings from this device. Please call us instead.",
     doneTitle: "Appointment booked",

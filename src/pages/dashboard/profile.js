@@ -218,7 +218,7 @@ function Profile() {
         try {
           const dash = await axios.get(`${API_URL}/api/dashboard/doctor/`, auth());
           const id = dash.data.doctor.id;
-          const full = await axios.get(`${API_URL}/api/doctors/${id}/`);
+          const full = await axios.get(`${API_URL}/api/doctors/${id}/`, auth());
           doc = full.data;
           setDoctor(doc);
         } catch (e) {

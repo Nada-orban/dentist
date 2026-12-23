@@ -10,6 +10,7 @@ import {
   FaUserMd,
   FaRegUser,
   FaCog,
+  FaEnvelope,
   FaSignOutAlt,
   FaBars,
   FaTimes,
@@ -30,6 +31,7 @@ const navItems = [
   },
   { label: "Patients", href: "/dashboard/patient", icon: FaUserFriends },
   { label: "Doctors", href: "/dashboard/doctors", icon: FaUserMd },
+  { label: "Messages", href: "/dashboard/messages", icon: FaEnvelope, staffOnly: true },
   { label: "Profile", href: "/dashboard/profile", icon: FaRegUser },
   { label: "Settings", href: "/dashboard/settings", icon: FaCog, staffOnly: true },
 ];
