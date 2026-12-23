@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
-import { FaPhoneAlt, FaSearch, FaPlus } from "react-icons/fa";
+import { FaPhoneAlt, FaSearch, FaPlus, FaPen } from "react-icons/fa";
 import { IoMail } from "react-icons/io5";
 import { Dialog } from "@headlessui/react";
 import DashboardLayout, { PageHeader } from "../../../components/DashboardLayout";
@@ -22,6 +22,7 @@ const Detail = ({ label, value }) => (
 function Patients() {
   const [patientsData, setPatientsData] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [editing, setEditing] = useState(null); // the patient being edited
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -82,7 +83,7 @@ function Patients() {
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-main-color font-display text-xl text-white">
                   {patient.patient_name?.charAt(0).toUpperCase()}
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h3 className="mb-1 truncate font-display text-xl text-main-color">
                     {patient.patient_name}
                   </h3>
@@ -93,6 +94,15 @@ function Patients() {
                     <IoMail className="text-primary-color" /> {patient.email}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setEditing(patient)}
+                  aria-label={`Edit ${patient.patient_name}`}
+                  title="Edit"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-main-color/20 text-main-color transition-colors hover:border-primary-color hover:text-primary-color"
+                >
+                  <FaPen size={13} aria-hidden="true" />
+                </button>
               </header>
 
               <dl className="mb-0 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-main-color/10 pt-4">
@@ -114,6 +124,17 @@ function Patients() {
           onSaved={(patient) => {
             setPatientsData((list) => [...list, patient]);
             setIsOpen(false);
+          }}
+        />
+      </Dialog>
+
+      <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} className="relative z-50 overflow-y-auto">
+        <AddPatient
+          patient={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(saved) => {
+            setPatientsData((list) => list.map((p) => (p.id === saved.id ? saved : p)));
+            setEditing(null);
           }}
         />
       </Dialog>

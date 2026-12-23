@@ -40,8 +40,19 @@ const validationSchema = Yup.object({
   age: Yup.number().typeError("Enter a number").min(0, "Must be 0 or more").required("Age is required"),
 });
 
+const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+const valuesOf = (patient) =>
+  Object.fromEntries(
+    Object.entries(initialValues).map(([key, empty]) => [
+      key,
+      Array.isArray(empty) ? asList(patient[key]) : patient[key] ?? empty,
+    ])
+  );
+
 // onClose: close the pop-up. onSaved(patient): called after a successful save.
-function AddPatient({ onClose, onSaved }) {
+// patient: pass an existing record to edit it instead of adding a new one.
+function AddPatient({ onClose, onSaved, patient }) {
   const [allDoctors, setAllDoctors] = useState([]);
   const [error, setError] = useState("");
 
@@ -66,12 +77,13 @@ function AddPatient({ onClose, onSaved }) {
         age: Number(values.age),
         allergies: values.allergies,
         medications: values.medications,
-        emergency_contact: values.emergency_contact.trim() || null,
+        emergency_contact: `${values.emergency_contact}`.trim() || null,
         doctor: values.doctor || null,
       };
-      const res = await axios.post(addPatientUrl, payload, {
-        headers: { Authorization: localStorage.getItem("Token1") },
-      });
+      const config = { headers: { Authorization: localStorage.getItem("Token1") } };
+      const res = patient
+        ? await axios.patch(`${domain}/api/dashboard/patient/${patient.id}/`, payload, config)
+        : await axios.post(addPatientUrl, payload, config);
       if (onSaved) onSaved(res.data);
       else window.location.reload();
     } catch (err) {
@@ -83,12 +95,12 @@ function AddPatient({ onClose, onSaved }) {
 
   return (
     <FormModal
-      eyebrow="New record"
-      title="Add Patient"
+      eyebrow={patient ? "Patient record" : "New record"}
+      title={patient ? "Edit Patient" : "Add Patient"}
       subtitle="Fill in the patient's details. Fields marked * are required."
       onClose={onClose}
     >
-      <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+      <Formik initialValues={patient ? valuesOf(patient) : initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
         {({ isSubmitting }) => (
           <Form className="flex min-h-0 flex-1 flex-col">
             <FormBody>
@@ -128,7 +140,7 @@ function AddPatient({ onClose, onSaved }) {
             <FormFooter
               onCancel={onClose}
               submitting={isSubmitting}
-              submitLabel="Save patient"
+              submitLabel={patient ? "Save changes" : "Save patient"}
               error={error}
             />
           </Form>
