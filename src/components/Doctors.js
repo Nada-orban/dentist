@@ -62,7 +62,7 @@ function Doctors() {
         )}
         {featured && (
           <div className="mb-10">
-            <FeaturedDoctor doctor={featured} tone="dark" />
+            <FeaturedDoctor doctor={featured} tone="dark" showDays />
           </div>
         )}
         {featured && others.length > 0 && (

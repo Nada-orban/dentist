@@ -12,6 +12,16 @@ const DoctorPublicCard = ({ doctor, compact = false, small = false }) => {
   const name = (doctor.full_name || "").replace(/^dr\.?\s+/i, "");
   const fullName = t("doctors.namePrefix", { name });
 
+  const dayChips = days.length > 0 && (
+    <div className="flex flex-wrap gap-1.5" aria-label={t("doctors.workingDays")}>
+      {days.map(({ key }) => (
+        <span key={key} className="rounded-full bg-main-color px-3 py-1 text-xs text-white">
+          {t(`daysShort.${key}`)}
+        </span>
+      ))}
+    </div>
+  );
+
   // Small: photo beside the text, used for the rest of the team under the featured doctor.
   if (small) {
     return (
@@ -31,6 +41,7 @@ const DoctorPublicCard = ({ doctor, compact = false, small = false }) => {
           {doctor.experience_years > 0 && (
             <p className="mb-0 mt-1 text-sm text-main-color/75">{experience(doctor.experience_years)}</p>
           )}
+          {dayChips && <div className="mt-2">{dayChips}</div>}
           <Link
             href="/booking"
             className="group/btn mt-3 inline-flex w-fit items-center gap-2 text-sm font-medium text-primary-color no-underline hover:text-dark-primary-color"
@@ -72,17 +83,11 @@ const DoctorPublicCard = ({ doctor, compact = false, small = false }) => {
           <p className="mb-0 mt-3 line-clamp-3 text-sm leading-relaxed text-main-color/80">{doctor.bio}</p>
         )}
 
+        {compact && dayChips && <div className="mt-4">{dayChips}</div>}
+
         {!compact && (
           <div className="mt-4 space-y-3">
-            {days.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {days.map(({ key }) => (
-                  <span key={key} className="rounded-full bg-main-color px-3 py-1 text-xs text-white">
-                    {t(`daysShort.${key}`)}
-                  </span>
-                ))}
-              </div>
-            )}
+            {dayChips}
             {doctor.start_time && doctor.end_time && (
               <p className="mb-0 flex items-center gap-2 text-sm text-main-color/80">
                 <FaRegClock className="text-primary-color" size={12} />

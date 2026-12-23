@@ -2,6 +2,7 @@
 // tone="dark": dark card (home page). tone="light": white card with the bio and the working days (doctors page).
 import React from "react";
 import Link from "next/link";
+import { FaRegClock } from "react-icons/fa";
 import { DAYS_SHORT } from "../utils/dashboard";
 import { useT } from "../i18n";
 import ArrowIcon from "./ArrowIcon";
@@ -58,31 +59,31 @@ const FeaturedDoctor = ({ doctor, tone = "dark", showDays = false, clampBio = tr
           </Link>
         )}
 
-        {(years || hours) && (
-          <dl className={`m-0 mt-7 flex flex-wrap gap-x-10 gap-y-4 border-t pt-6 ${dark ? "border-white/15" : "border-main-color/10"}`}>
-            {years && (
-              <div>
-                <dt className={`font-display text-4xl font-normal leading-none ${dark ? "text-white" : "text-main-color"}`}>{years}+</dt>
-                <dd className={`m-0 mt-1 text-sm ${dark ? "text-white/80" : "text-main-color/75"}`}>{t("doctors.yearsLabel")}</dd>
-              </div>
-            )}
-            {hours && (
-              <div>
-                <dt className={`font-display text-2xl font-normal leading-none ${dark ? "text-white" : "text-main-color"}`}>{hours}</dt>
-                <dd className={`m-0 mt-1 text-sm ${dark ? "text-white/80" : "text-main-color/75"}`}>{t("doctors.workingHours")}</dd>
-              </div>
-            )}
+        {years && (
+          <dl className={`m-0 mt-7 border-t pt-6 ${dark ? "border-white/15" : "border-main-color/10"}`}>
+            <dt className={`font-display text-4xl font-normal leading-none ${dark ? "text-white" : "text-main-color"}`}>{years}+</dt>
+            <dd className={`m-0 mt-1 text-sm ${dark ? "text-white/80" : "text-main-color/75"}`}>{t("doctors.yearsLabel")}</dd>
           </dl>
         )}
 
+        {/* Days and hours share one pill style, so the font and size match. */}
         {showDays && days.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-1.5" aria-label={t("doctors.workingDays")}>
+          <div className="mt-5 flex flex-wrap gap-2" aria-label={t("doctors.workingDays")}>
             {days.map(({ key }) => (
-              <span key={key} className={`rounded-full px-3 py-1 text-xs ${dark ? "bg-white/10 text-white" : "bg-main-color text-white"}`}>
+              <span key={key} className={`min-w-[3.5rem] rounded-full px-4 py-1.5 text-center text-sm font-medium ${dark ? "bg-white/10 text-white" : "bg-main-color text-white"}`}>
                 {t(`daysShort.${key}`)}
               </span>
             ))}
           </div>
+        )}
+
+        {hours && (
+          <p className="mb-0 mt-2 flex" aria-label={t("doctors.workingHours")}>
+            <span className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ${dark ? "bg-white/10 text-white" : "bg-main-color text-white"}`}>
+              <FaRegClock className="text-gold-light" size={13} />
+              {hours}
+            </span>
+          </p>
         )}
 
         <Link
