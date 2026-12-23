@@ -2,7 +2,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
-import { getServices } from '../data/services'
+import { useServices } from '../utils/siteContent'
+import { E, EditClinicInfo } from './Editable'
 import { PHONE, ADDRESS, ADDRESS_AR, MAPS_LINK } from '../data/clinic'
 import { useT } from '../i18n'
 import { useClinicSettings } from '../utils/clinicSettings'
@@ -18,7 +19,7 @@ export default function Footer() {
   const { settings: clinic } = useClinicSettings()
   const phone = clinic.clinic_phone || PHONE
   const address = clinic.clinic_address || (isArabic ? ADDRESS_AR : ADDRESS)
-  const services = getServices(locale)
+  const services = useServices()
 
   const quickLinks = [
     { name: t('footer.home'), href: '/' },
@@ -54,7 +55,7 @@ export default function Footer() {
             <Link href="/" className="inline-block mb-5">
               <img src="/logo-light.png" alt={t('brand')} className="h-24 w-auto" />
             </Link>
-            <p className="text-white/80 text-sm leading-relaxed mb-0 max-w-xs">{t('footer.about')}</p>
+            <p className="text-white/80 text-sm leading-relaxed mb-0 max-w-xs"><E k="footer.about" /></p>
           </div>
 
           <div>
@@ -84,7 +85,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h6 className={heading}>{t('footer.visitUs')}</h6>
+            <h6 className={heading}>
+              {t('footer.visitUs')} <EditClinicInfo settings={clinic} />
+            </h6>
             <ul className="list-none p-0 m-0 space-y-4">
               <li className="flex gap-3 text-sm text-white/80 leading-relaxed">
                 <FaMapMarkerAlt className="text-gold-light mt-1 shrink-0" />

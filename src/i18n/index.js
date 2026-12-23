@@ -6,6 +6,7 @@
 import { useRouter } from "next/router";
 import en from "./en";
 import ar from "./ar";
+import { useSiteContent } from "../utils/siteContent";
 
 export const LOCALES = ["en", "ar"];
 const dictionaries = { en, ar };
@@ -14,8 +15,9 @@ export const dirOf = (locale) => (locale === "ar" ? "rtl" : "ltr");
 
 const lookup = (dict, key) => key.split(".").reduce((obj, part) => (obj == null ? obj : obj[part]), dict);
 
-export const translate = (locale, key, vars) => {
-  let text = lookup(dictionaries[locale], key);
+export const translate = (locale, key, vars, edits) => {
+  let text = edits?.[`t:${locale}:${key}`];
+  if (typeof text !== "string") text = lookup(dictionaries[locale], key);
   if (text == null) text = lookup(dictionaries.en, key);
   if (text == null) return key; // shows the key so a missing text is easy to spot
   if (vars && typeof text === "string") {
@@ -28,7 +30,8 @@ export const translate = (locale, key, vars) => {
 
 export function useT() {
   const { locale = "en" } = useRouter();
-  const t = (key, vars) => translate(locale, key, vars);
+  const { content } = useSiteContent();
+  const t = (key, vars) => translate(locale, key, vars, content);
   const isArabic = locale === "ar";
 
   return {

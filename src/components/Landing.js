@@ -6,6 +6,7 @@ import { useT } from "../i18n";
 import { PHONE } from "../data/clinic";
 import { useClinicSettings } from "../utils/clinicSettings";
 import ArrowIcon from "./ArrowIcon";
+import { E } from "./Editable";
 
 const features = [
   { icon: FaTooth, key: "tech" },
@@ -31,12 +32,12 @@ function Landing() {
         <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-main-color/90 via-main-color/60 to-transparent" />
 
         <div className="relative z-10 container mx-auto px-6 pt-40 pb-20">
-          <p className="eyebrow mb-6 !text-gold-light">{t("hero.eyebrow")}</p>
+          <p className="eyebrow mb-6 !text-gold-light"><E k="hero.eyebrow" /></p>
           <h1 className="text-white text-4xl md:text-6xl leading-tight max-w-2xl">
-            {t("hero.titleA")}
-            <span className="serif-em">{t("hero.titleB")}</span>
+            <E k="hero.titleA" />
+            <span className="serif-em"><E k="hero.titleB" /></span>
           </h1>
-          <p className="text-white mt-6 max-w-md leading-relaxed">{t("hero.text")}</p>
+          <p className="text-white mt-6 max-w-md leading-relaxed"><E k="hero.text" /></p>
           <div className="flex flex-wrap items-center gap-4 mt-10">
             <Link
               href="/booking"
@@ -68,8 +69,8 @@ function Landing() {
             <div key={key} className="flex items-start gap-3">
               <Icon className="text-primary-color text-2xl mt-1 shrink-0" />
               <div>
-                <p className="font-semibold text-sm mb-0">{t(`features.${key}.title`)}</p>
-                <p className="text-sm text-main-color/75 mb-0">{t(`features.${key}.text`)}</p>
+                <p className="font-semibold text-sm mb-0"><E k={`features.${key}.title`} /></p>
+                <p className="text-sm text-main-color/75 mb-0"><E k={`features.${key}.text`} /></p>
               </div>
             </div>
           ))}

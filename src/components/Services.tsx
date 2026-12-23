@@ -1,24 +1,25 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { getServices } from '../data/services'
+import { useServices } from '../utils/siteContent'
+import { E } from './Editable'
 import { useT } from '../i18n'
 import ArrowIcon from './ArrowIcon'
 
 function Services() {
   const { t, locale } = useT()
-  const servicesinfo = getServices(locale)
+  const servicesinfo = useServices()
 
   return (
     <section className="bg-cream py-20">
       <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
         <div>
-          <p className="eyebrow mb-4">{t('servicesSection.eyebrow')}</p>
+          <p className="eyebrow mb-4"><E k="servicesSection.eyebrow" /></p>
           <h2 className="text-4xl leading-tight">
-            {t('servicesSection.titleA')}
-            <span className="serif-em">{t('servicesSection.titleB')}</span>
+            <E k="servicesSection.titleA" />
+            <span className="serif-em"><E k="servicesSection.titleB" /></span>
           </h2>
-          <p className="text-main-color/80 mt-5 leading-relaxed [text-wrap:pretty]">{t('servicesSection.text')}</p>
+          <p className="text-main-color/80 mt-5 leading-relaxed [text-wrap:pretty]"><E k="servicesSection.text" /></p>
           <Link
             href="/services"
             className="group inline-flex items-center gap-3 mt-8 bg-main-color hover:bg-dark-primary-color text-white no-underline rounded-full px-7 py-3 text-sm font-medium transition-colors"

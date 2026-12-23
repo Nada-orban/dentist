@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Head from "next/head";
 import { FaCheck, FaPhoneAlt } from "react-icons/fa";
-import { services, getService, localizeService, getServices } from "../../data/services";
+import { services, getService, serviceImages } from "../../data/services";
+import { useServices } from "../../utils/siteContent";
+import { EditService } from "../../components/Editable";
 import { PHONE } from "../../data/clinic";
 import { useClinicSettings } from "../../utils/clinicSettings";
 import { useT } from "../../i18n";
@@ -23,8 +25,9 @@ export default function ServicePage({ slug }) {
   const { t, locale } = useT();
   const { settings: clinic } = useClinicSettings();
   const phone = clinic.clinic_phone || PHONE;
-  const service = localizeService(getService(slug), locale);
-  const others = getServices(locale).filter((s) => s.slug !== slug);
+  const all = useServices();
+  const service = all.find((s) => s.slug === slug);
+  const others = all.filter((s) => s.slug !== slug);
 
   return (
     <>
@@ -42,7 +45,9 @@ export default function ServicePage({ slug }) {
               </Link>{" "}
               · {service.title}
             </p>
-            <h1 className="text-4xl md:text-5xl text-main-color">{service.title}</h1>
+            <h1 className="text-4xl md:text-5xl text-main-color">
+              {service.title} <EditService service={service} images={serviceImages} />
+            </h1>
             <p className="text-main-color/80 mt-5 max-w-xl leading-relaxed">{service.summary}</p>
             <Link
               href="/booking"

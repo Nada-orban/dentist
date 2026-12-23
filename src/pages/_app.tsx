@@ -11,9 +11,19 @@ import { useRouter } from "next/router";
 import Nav from '@/components/Nav1';
 import Footer from '@/components/Footer';
 import { useT } from '../i18n';
+import { SiteContentProvider } from '../utils/siteContent';
+import { EditToggle } from '../components/Editable';
 
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App(props: AppProps) {
+  return (
+    <SiteContentProvider>
+      <AppInner {...props} />
+    </SiteContentProvider>
+  );
+}
+
+function AppInner({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const { t, locale, dir } = useT();
   // Dashboard and sign in / sign up pages have their own layout (no site navbar and footer).
@@ -48,6 +58,7 @@ export default function App({ Component, pageProps }: AppProps) {
       {!hideLayout && <Nav />}
       <Component {...pageProps} />
       {!hideLayout && <Footer />}
+      {!hideLayout && <EditToggle />}
     </div>
   </>
 }

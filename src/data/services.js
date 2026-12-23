@@ -293,3 +293,6 @@ export const localizeService = (service, locale) =>
   locale === "ar" && servicesAr[service.slug] ? { ...service, ...servicesAr[service.slug] } : service;
 
 export const getServices = (locale) => services.map((s) => localizeService(s, locale));
+
+// The pictures already on the site, for the service editor's picture list.
+export const serviceImages = [...new Set(services.map((s) => s.image))];

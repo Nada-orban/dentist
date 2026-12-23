@@ -5,6 +5,7 @@ import axios from "axios";
 import API_URL from "../pages/api/config";
 import DoctorPublicCard from "./DoctorPublicCard";
 import FeaturedDoctor from "./FeaturedDoctor";
+import { E } from "./Editable";
 import { splitDoctors } from "../data/clinic";
 import { useT } from "../i18n";
 import ArrowIcon from "./ArrowIcon";
@@ -38,10 +39,10 @@ function Doctors() {
       <div className="container mx-auto">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow mb-3">{t("doctors.eyebrow")}</p>
+            <p className="eyebrow mb-3"><E k="doctors.eyebrow" /></p>
             <h2 className="mb-0 text-4xl">
-              {t("doctors.titleA")}
-              <span className="serif-em">{t("doctors.titleB")}</span>
+              <E k="doctors.titleA" />
+              <span className="serif-em"><E k="doctors.titleB" /></span>
             </h2>
           </div>
           <Link

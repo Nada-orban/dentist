@@ -18,13 +18,13 @@ import { MdOutlineClose } from "react-icons/md";
 import { FaBars } from "react-icons/fa";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { getServices } from "../data/services";
+import { useServices } from "../utils/siteContent";
 import { useT } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Example() {
   const { t, locale, isArabic } = useT();
-  const services = getServices(locale);
+  const services = useServices();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuClosing, setMenuClosing] = useState(false);

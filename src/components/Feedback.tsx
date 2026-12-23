@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { FaFacebookF, FaPlay } from 'react-icons/fa'
 import { useT } from '../i18n'
 import ArrowIcon from './ArrowIcon'
+import { E } from './Editable'
 
 // Patient videos. To add one:
 //  - a file: put the .mp4 (and optional poster) in public/videos, add a { kind: 'file', ... } line
@@ -50,14 +51,14 @@ function Feedback() {
         <div className="relative overflow-hidden rounded-[2rem] bg-main-color px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
           <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div>
-              <p className="eyebrow mb-4 !text-gold-light">{t('stories.eyebrow')}</p>
+              <p className="eyebrow mb-4 !text-gold-light"><E k="stories.eyebrow" /></p>
               <h2 className="text-4xl lg:text-5xl leading-tight mb-0 text-white">
-                {t('stories.titleA')}<span className="serif-em">{t('stories.titleB')}</span>
+                <E k="stories.titleA" /><span className="serif-em"><E k="stories.titleB" /></span>
               </h2>
             </div>
             <div className="md:max-w-sm">
               <p className="text-white/85 leading-relaxed">
-                {t('stories.text')}
+                <E k="stories.text" />
               </p>
               <Link
                 href="/booking"

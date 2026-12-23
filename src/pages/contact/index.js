@@ -10,6 +10,7 @@ import { PHONE, ADDRESS, ADDRESS_AR, MAPS_LINK } from "../../data/clinic";
 import { useClinicSettings } from "../../utils/clinicSettings";
 import { TextField, TextAreaField, apiErrorText } from "../../components/FormKit";
 import ArrowIcon from "../../components/ArrowIcon";
+import { EditClinicInfo } from "../../components/Editable";
 import { useT } from "../../i18n";
 
 const contactUrl = `${API_URL}/api/contact/`;
@@ -102,6 +103,7 @@ export default function ContactPage() {
             </InfoCard>
 
             <InfoCard icon={FaMapMarkerAlt} title={t("contact.visitUs")}>
+              <EditClinicInfo settings={clinic} className="mb-2" />
               <p className="mb-2 leading-relaxed text-main-color/80">{address}</p>
               <a
                 href={mapsLink}
