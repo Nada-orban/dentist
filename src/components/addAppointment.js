@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Formik, Form, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 import API_URL from "../pages/api/config";
 import { todayISO, fmtTime, slotTimes, VISIT_TYPES, PATIENT_STATUS } from "../utils/dashboard";
 import { useClinicSettings } from "../utils/clinicSettings";
@@ -15,6 +17,7 @@ import {
   TextAreaField,
   ChipGroup,
   Shell,
+  inputClass,
   apiErrorText,
 } from "./FormKit";
 
@@ -52,6 +55,38 @@ const validationSchema = Yup.object({
 const makeSlots = (start, end, step) => slotTimes(start, end, step);
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const isoOf = (d) => d.toLocaleDateString("en-CA");
+const worksOn = (doctor, d) => !doctor?.available_days || doctor.available_days.includes(WEEKDAYS[d.getDay()]);
+
+// Date box that only allows days the chosen doctor works on.
+const DateField = ({ doctors, maxDaysAhead }) => {
+  const { values, setFieldValue } = useFormikContext();
+  const doctor = doctors.find((d) => String(d.id) === String(values.doctor));
+  const max = new Date();
+  max.setDate(max.getDate() + (maxDaysAhead || 60));
+  return (
+    <Shell name="appointment_date" label="Date" required>
+      <DatePicker
+        id="appointment_date"
+        selected={values.appointment_date ? new Date(`${values.appointment_date}T00:00:00`) : null}
+        onChange={(d) => {
+          setFieldValue("appointment_date", d ? isoOf(d) : "");
+          setFieldValue("appointment_time", "");
+        }}
+        filterDate={(d) => worksOn(doctor, d)}
+        minDate={new Date()}
+        maxDate={max}
+        dateFormat="yyyy-MM-dd"
+        placeholderText={doctor ? "Select a day" : "Choose a doctor first"}
+        disabled={!doctor}
+        autoComplete="off"
+        wrapperClassName="block w-full"
+        className={inputClass}
+      />
+    </Shell>
+  );
+};
 
 // Free-time picker: needs the chosen doctor and date.
 const TimeSlots = ({ doctors, slotMinutes }) => {
@@ -189,6 +224,19 @@ function AddAppointment({ onClose, onSaved, initial = {} }) {
                 onChange={(e) => {
                   setFieldValue("doctor", e.target.value);
                   setFieldValue("appointment_time", "");
+                  // Keep the date only if this doctor works that day; otherwise use their next working day.
+                  const doc = doctors.find((d) => String(d.id) === e.target.value);
+                  const keep = values.appointment_date && worksOn(doc, new Date(`${values.appointment_date}T00:00:00`));
+                  if (!keep) {
+                    const start = new Date(`${todayISO()}T00:00:00`);
+                    let next = "";
+                    for (let i = 0; i < 60 && !next; i++) {
+                      const d = new Date(start);
+                      d.setDate(start.getDate() + i);
+                      if (doc && worksOn(doc, d)) next = isoOf(d);
+                    }
+                    setFieldValue("appointment_date", next);
+                  }
                 }}
               >
                 <option value="">Select a doctor</option>
@@ -198,17 +246,7 @@ function AddAppointment({ onClose, onSaved, initial = {} }) {
                   </option>
                 ))}
               </SelectField>
-              <TextField
-                name="appointment_date"
-                label="Date"
-                type="date"
-                min={todayISO()}
-                required
-                onChange={(e) => {
-                  setFieldValue("appointment_date", e.target.value);
-                  setFieldValue("appointment_time", "");
-                }}
-              />
+              <DateField doctors={doctors} maxDaysAhead={clinic.max_days_ahead} />
               <TimeSlots doctors={doctors} slotMinutes={clinic.slot_minutes} />
               <Shell name="patient_status" label="New or existing patient" hint="Optional" full>
                 <ChipGroup
