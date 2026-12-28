@@ -52,12 +52,6 @@ function Landing() {
               <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
             </a>
           </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
         </div>
       </section>
 
