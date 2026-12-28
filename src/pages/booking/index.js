@@ -271,6 +271,10 @@ export default function BookingPage() {
         appointment_time: Yup.string().required(t("booking.errTime")),
         patient_status: Yup.string().required(t("booking.errPatientStatus")),
         visit_type: Yup.string().required(t("booking.errVisitType")),
+        message: Yup.string().when("visit_type", {
+          is: "other",
+          then: (schema) => schema.trim().required(t("booking.errOtherNote")),
+        }),
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isArabic]
@@ -502,7 +506,7 @@ export default function BookingPage() {
                             dir="ltr"
                             full
                           />
-                          <TextAreaField name="message" label={t("booking.reason")} hint={t("booking.optional")} />
+                          <TextAreaField name="message" label={t("booking.reason")} hint={values.visit_type === "other" ? t("booking.otherHint") : t("booking.optional")} />
                         </div>
 
                         {error && (

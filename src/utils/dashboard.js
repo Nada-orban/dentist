@@ -62,6 +62,7 @@ export const VISIT_TYPES = [
   { key: "new_patient_exam", label: "New Patient Exam, X-rays and Cleaning" },
   { key: "emergency", label: "Emergency Limited Exam" },
   { key: "follow_up", label: "Return Visit" },
+  { key: "other", label: "Other" },
 ];
 export const PATIENT_STATUS = [
   { key: "new", label: "New patient" },
@@ -71,7 +72,6 @@ export const PATIENT_STATUS = [
 export const OLD_VISIT_TYPES = [
   { key: "cavity", label: "Cavity" },
   { key: "pain", label: "Pain" },
-  { key: "other", label: "Other" },
 ];
 export const visitLabel = (key) => [...VISIT_TYPES, ...OLD_VISIT_TYPES].find((v) => v.key === key)?.label || "";
 export const patientLabel = (key) => PATIENT_STATUS.find((v) => v.key === key)?.label || "";
