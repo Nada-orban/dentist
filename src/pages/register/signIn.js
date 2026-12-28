@@ -7,11 +7,13 @@ import * as Yup from "yup";
 import axios from "axios";
 import API_URL from "../api/config";
 import AuthLayout from "../../components/AuthLayout";
+import GoogleSignIn from "../../components/GoogleSignIn";
 import ArrowIcon from "../../components/ArrowIcon";
 import { TextField, PasswordField, apiErrorText } from "../../components/FormKit";
 import { useT } from "../../i18n";
 
 const signinUrl = `${API_URL}/api/register/signin/`;
+const googleUrl = `${API_URL}/api/register/google/`;
 
 function SignIn() {
   const router = useRouter();
@@ -28,6 +30,34 @@ function SignIn() {
     [isArabic]
   );
 
+  const signedIn = (data) => {
+    localStorage.setItem("Token1", `Token ${data.token}`);
+    localStorage.setItem("UserRole", data.role);
+    localStorage.setItem("UserName", data.username);
+    // Doctors and admins go to the dashboard, everyone else to the website.
+    const staff = data.role === "admin" || data.role === "doctor";
+    // The staff dashboard is English only, so staff always land on its English address.
+    if (staff) router.push("/dashboard", undefined, { locale: "en" });
+    else router.push("/");
+  };
+
+  const handleGoogle = async (credential) => {
+    setError("");
+    try {
+      const res = await axios.post(googleUrl, { credential });
+      signedIn(res.data);
+    } catch (err) {
+      const code = err.response?.data?.code;
+      setError(
+        code === "google_use_password"
+          ? t("auth.signIn.googleUsePassword")
+          : code
+            ? t("auth.signIn.googleFailed")
+            : apiErrorText(err, t("auth.serverDown"))
+      );
+    }
+  };
+
   const handleSubmit = async (values, { setSubmitting }) => {
     setError("");
     try {
@@ -35,14 +65,7 @@ function SignIn() {
         username: values.username.trim(),
         password: values.password,
       });
-      localStorage.setItem("Token1", `Token ${res.data.token}`);
-      localStorage.setItem("UserRole", res.data.role);
-      localStorage.setItem("UserName", res.data.username);
-      // Doctors and admins go to the dashboard, everyone else to the website.
-      const staff = res.data.role === "admin" || res.data.role === "doctor";
-      // The staff dashboard is English only, so staff always land on its English address.
-      if (staff) router.push("/dashboard", undefined, { locale: "en" });
-      else router.push("/");
+      signedIn(res.data);
     } catch (err) {
       setError(
         err.response?.status === 400 ? t("auth.signIn.wrong") : apiErrorText(err, t("auth.serverDown"))
@@ -88,6 +111,7 @@ function SignIn() {
             </Form>
           )}
         </Formik>
+        <GoogleSignIn onCredential={handleGoogle} />
       </div>
 
       <p className="mt-6 text-center text-sm text-main-color/80">

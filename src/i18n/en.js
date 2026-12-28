@@ -194,6 +194,9 @@ const en = {
       errUsername: "Enter your username",
       errPassword: "Enter your password",
       wrong: "Incorrect username or password. Please try again.",
+      or: "or",
+      googleFailed: "Google sign-in did not work. Please try again.",
+      googleUsePassword: "An account with this email already exists. Sign in with your username and password.",
     },
     signUp: {
       pageTitle: "Create Account",
