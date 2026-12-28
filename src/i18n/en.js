@@ -104,6 +104,7 @@ const en = {
     fromFacebook: "From our Facebook",
   },
   footer: {
+    hours: "Opening hours",
     ctaTitle: "Your Best Smile Starts Here",
     ctaText: "Book your visit today and let us take care of you.",
     about: "Implants, periodontics and cosmetic dentistry, with specialized care and trusted results.",

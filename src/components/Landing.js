@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { FaPhoneAlt, FaTooth, FaUserMd, FaRegHeart, FaRegSmile, FaRegClock } from "react-icons/fa";
+import { FaPhoneAlt, FaTooth, FaUserMd, FaRegHeart, FaRegSmile } from "react-icons/fa";
 import { useT } from "../i18n";
 import { PHONE } from "../data/clinic";
 import { useClinicSettings } from "../utils/clinicSettings";
@@ -19,7 +19,6 @@ function Landing() {
   const { t } = useT();
   const { settings: clinic } = useClinicSettings();
   const phone = clinic.clinic_phone || PHONE;
-  const hours = clinic.opening_hours;
   return (
     <>
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-main-color ">
@@ -53,13 +52,12 @@ function Landing() {
               <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
             </a>
           </div>
-          <ul className="m-0 mt-10 flex list-none flex-col gap-2 p-0 text-sm text-white/90">
-            {hours && (
-              <li className="flex items-center gap-3">
-                <FaRegClock className="shrink-0 text-gold-light" /> {hours}
-              </li>
-            )}
-          </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa'
+import { FaMapMarkerAlt, FaPhoneAlt, FaRegClock } from 'react-icons/fa'
 import { useServices } from '../utils/siteContent'
 import { E, EditClinicInfo } from './Editable'
 import { PHONE, ADDRESS, ADDRESS_AR, MAPS_LINK } from '../data/clinic'
@@ -101,6 +101,17 @@ export default function Footer() {
                   <span className="ltr-text">{phone}</span>
                 </a>
               </li>
+              {clinic.opening_hours && (
+                <li className="flex gap-3 text-sm text-white/80 leading-relaxed">
+                  <FaRegClock className="text-gold-light mt-1 shrink-0" />
+                  <div className="flex flex-col gap-1">
+                    <span className="text-white font-medium">{t('footer.hours')}</span>
+                    {clinic.opening_hours.split(/\r?\n/).filter((l: string) => l.trim()).map((line: string, i: number) => (
+                      <span key={i}>{line}</span>
+                    ))}
+                  </div>
+                </li>
+              )}
             </ul>
           </div>
         </div>
