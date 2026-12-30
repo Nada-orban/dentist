@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { useRouter } from "next/router";
-import { FaArrowLeft, FaPen } from "react-icons/fa";
+import { FaArrowLeft, FaPen, FaTrashAlt } from "react-icons/fa";
 import DashboardLayout from "../../../components/DashboardLayout";
 import API_URL from "../../api/config";
+import ConfirmModal from "../../../components/confirmModel";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL, VISIT_TYPES, OLD_VISIT_TYPES, PATIENT_STATUS, visitLabel, patientLabel, patientWarning } from "../../../utils/dashboard";
 
@@ -33,6 +34,7 @@ function Appointment() {
   const [status, setStatus] = useState("loading"); // loading | ready | missing
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (!reservationId) return;
@@ -95,6 +97,19 @@ function Appointment() {
       .catch(() => {}); // the message just leaves the doctor out
   }, [doctorId]);
 
+  const handleDelete = async () => {
+    setConfirmDelete(false);
+    setError("");
+    try {
+      await axios.delete(`${singleReservstionUrl}${reservationId}/`, {
+        headers: { Authorization: localStorage.getItem("Token1") },
+      });
+      router.push("/dashboard/appointments");
+    } catch (err) {
+      setError("Could not delete the appointment. Please try again.");
+    }
+  };
+
   const shownStatus = reservationData ? dayStatus(reservationData.appointment_date) : null;
   const display = {
     appointment_time: fmtTime(reservationData?.appointment_time),
@@ -140,6 +155,15 @@ function Appointment() {
                 className="inline-flex items-center gap-2 rounded-full border border-main-color/20 px-5 py-2 text-sm text-main-color transition-colors hover:border-primary-color hover:text-primary-color"
               >
                 <FaPen size={11} /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                aria-label="Delete appointment"
+                title="Delete appointment"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-main-color/20 text-main-color transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+              >
+                <FaTrashAlt size={13} />
               </button>
               </div>
             )}
@@ -255,6 +279,13 @@ function Appointment() {
           )}
         </div>
       )}
+
+      <ConfirmModal
+        show={confirmDelete}
+        onHide={() => setConfirmDelete(false)}
+        onConfirm={handleDelete}
+        message={`Are you sure you want to delete ${reservationData?.full_name}?`}
+      />
     </DashboardLayout>
   );
 }

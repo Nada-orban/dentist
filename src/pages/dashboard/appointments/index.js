@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Link from "next/link";
 import { Dialog } from "@headlessui/react";
-import { FaTrashAlt, FaSearch, FaPlus, FaPhoneAlt, FaRegClock } from "react-icons/fa";
+import { FaSearch, FaPlus, FaPhoneAlt, FaRegClock } from "react-icons/fa";
 import DashboardLayout, { PageHeader } from "../../../components/DashboardLayout";
-import ConfirmModal from "../../../components/confirmModel";
 import AddAppointment from "../../../components/addAppointment";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import API_URL from "../../api/config";
@@ -22,7 +21,6 @@ import {
 
 const domain = `${API_URL}`;
 const getReservstionUrl = `${domain}/api/reservation/appointments/`;
-const singleReservstionUrl = `${domain}/api/reservation/appointments/`;
 const getDoctorsUrl = `${domain}/api/doctors/`;
 
 const FILTERS = [
@@ -35,8 +33,6 @@ const FILTERS = [
 function Appointments() {
   const [reservationsData, setReservationsData] = useState([]);
   const [allDoctors, setAllDoctors] = useState([]);
-  const [showModal, setShowModal] = useState(false);
-  const [selectedDeleteUser, setSelectedDeleteUser] = useState(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
@@ -64,24 +60,6 @@ function Appointments() {
         )
       );
   }, []);
-
-  const handleDeleteClick = (user) => {
-    setSelectedDeleteUser(user);
-    setShowModal(true);
-  };
-
-  const handleDeleteProject = async () => {
-    try {
-      await axios.delete(`${singleReservstionUrl}${selectedDeleteUser.id}/`, {
-        headers: { Authorization: `${localStorage.getItem("Token1")}` },
-      });
-      setShowModal(false);
-      setReservationsData((list) => list.filter((r) => r.id !== selectedDeleteUser.id));
-    } catch (error) {
-      console.error("Error deleting item:", error.response?.data || error.message);
-      setShowModal(false);
-    }
-  };
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -203,21 +181,11 @@ function Appointments() {
                   )}
                 </Link>
 
-                <div className="absolute right-2 top-2 flex shrink-0 flex-col gap-1 sm:static sm:self-start">
-                  <button
-                    type="button"
-                    aria-label={`Delete appointment for ${reservation.full_name}`}
-                    onClick={() => handleDeleteClick(reservation)}
-                    className="h-9 w-9 rounded-full text-main-color/75 transition-colors hover:bg-red-50 hover:text-red-500"
-                  >
-                    <FaTrashAlt className="mx-auto" size={14} />
-                  </button>
-                  <WhatsAppButton
-                    appointment={reservation}
-                    doctorName={doctor?.full_name}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-green-600 transition-colors hover:bg-green-50 hover:text-green-700"
-                  />
-                </div>
+                <WhatsAppButton
+                  appointment={reservation}
+                  doctorName={doctor?.full_name}
+                  className="absolute right-2 top-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-green-600 transition-colors hover:bg-green-50 hover:text-green-700 sm:static sm:self-start"
+                />
               </div>
             );
           })}
@@ -234,12 +202,6 @@ function Appointments() {
         />
       </Dialog>
 
-      <ConfirmModal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        onConfirm={handleDeleteProject}
-        message={`Are you sure you want to delete ${selectedDeleteUser?.full_name}?`}
-      />
     </DashboardLayout>
   );
 }

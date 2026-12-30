@@ -130,27 +130,21 @@ export function E({ k, vars = null }) {
 export function EditToggle() {
   const { isStaff, editMode, setEditMode } = useSiteContent();
   if (!isStaff) return null;
+  const label = editMode ? "Editing is on. Click to turn off" : "Edit site";
   return (
     <button
       type="button"
       aria-pressed={editMode}
       onClick={() => setEditMode(!editMode)}
-      aria-label={editMode ? "Editing is on. Click to turn off" : "Edit site"}
-      className={`fixed bottom-4 end-4 z-40 inline-flex h-9 items-center gap-2 rounded-full py-0 pe-3.5 ps-1.5 text-xs font-semibold shadow-md ring-1 backdrop-blur transition-colors ${
+      aria-label={label}
+      title={label}
+      className={`fixed bottom-4 end-4 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full p-0 shadow-md ring-1 transition-colors ${
         editMode
-          ? "bg-main-color text-white ring-gold-light/60 hover:bg-main-color/90"
-          : "bg-white/90 text-main-color ring-main-color/15 hover:bg-white hover:ring-primary-color/50"
+          ? "bg-gold-light text-main-color ring-main-color/40"
+          : "bg-primary-color text-white ring-white/60 hover:bg-dark-primary-color"
       }`}
     >
-      <span
-        className={`flex h-6 w-6 items-center justify-center rounded-full ${
-          editMode ? "bg-gold-light text-main-color" : "bg-primary-color text-white"
-        }`}
-        aria-hidden="true"
-      >
-        <FaPen size={10} />
-      </span>
-      {editMode ? "Editing" : "Edit"}
+      <FaPen size={13} aria-hidden="true" />
     </button>
   );
 }
