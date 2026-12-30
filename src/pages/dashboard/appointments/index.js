@@ -6,6 +6,7 @@ import { FaTrashAlt, FaSearch, FaPlus, FaPhoneAlt, FaRegClock } from "react-icon
 import DashboardLayout, { PageHeader } from "../../../components/DashboardLayout";
 import ConfirmModal from "../../../components/confirmModel";
 import AddAppointment from "../../../components/addAppointment";
+import WhatsAppButton from "../../../components/WhatsAppButton";
 import API_URL from "../../api/config";
 import {
   fmtTime,
@@ -202,14 +203,21 @@ function Appointments() {
                   )}
                 </Link>
 
-                <button
-                  type="button"
-                  aria-label={`Delete appointment for ${reservation.full_name}`}
-                  onClick={() => handleDeleteClick(reservation)}
-                  className="absolute right-2 top-2 h-9 w-9 shrink-0 rounded-full text-main-color/75 transition-colors hover:bg-red-50 hover:text-red-500 sm:static sm:self-start"
-                >
-                  <FaTrashAlt className="mx-auto" size={14} />
-                </button>
+                <div className="absolute right-2 top-2 flex shrink-0 flex-col gap-1 sm:static sm:self-start">
+                  <button
+                    type="button"
+                    aria-label={`Delete appointment for ${reservation.full_name}`}
+                    onClick={() => handleDeleteClick(reservation)}
+                    className="h-9 w-9 rounded-full text-main-color/75 transition-colors hover:bg-red-50 hover:text-red-500"
+                  >
+                    <FaTrashAlt className="mx-auto" size={14} />
+                  </button>
+                  <WhatsAppButton
+                    appointment={reservation}
+                    doctorName={doctor?.full_name}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-green-600 transition-colors hover:bg-green-50 hover:text-green-700"
+                  />
+                </div>
               </div>
             );
           })}

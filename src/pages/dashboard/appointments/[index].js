@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { FaArrowLeft, FaPen } from "react-icons/fa";
 import DashboardLayout from "../../../components/DashboardLayout";
 import API_URL from "../../api/config";
+import WhatsAppButton from "../../../components/WhatsAppButton";
 import { fmtTime, dayStatus, STATUS_STYLE, STATUS_LABEL, VISIT_TYPES, OLD_VISIT_TYPES, PATIENT_STATUS, visitLabel, patientLabel, patientWarning } from "../../../utils/dashboard";
 
 const domain = `${API_URL}`;
@@ -84,6 +85,16 @@ function Appointment() {
     }
   };
 
+  const [doctorName, setDoctorName] = useState("");
+  const doctorId = reservationData?.doctor;
+  useEffect(() => {
+    if (!doctorId) return;
+    axios
+      .get(`${domain}/api/doctors/`, { headers: { Authorization: localStorage.getItem("Token1") } })
+      .then((res) => setDoctorName(res.data.find((d) => d.id == doctorId)?.full_name || ""))
+      .catch(() => {}); // the message just leaves the doctor out
+  }, [doctorId]);
+
   const shownStatus = reservationData ? dayStatus(reservationData.appointment_date) : null;
   const display = {
     appointment_time: fmtTime(reservationData?.appointment_time),
@@ -116,6 +127,13 @@ function Appointment() {
               </span>
             </div>
             {!editMode && (
+              <div className="flex flex-wrap gap-2">
+              <WhatsAppButton
+                appointment={reservationData}
+                doctorName={doctorName}
+                label="WhatsApp reminder"
+                className="inline-flex items-center gap-2 rounded-full border border-green-600/40 px-5 py-2 text-sm text-green-700 no-underline transition-colors hover:bg-green-50"
+              />
               <button
                 type="button"
                 onClick={startEdit}
@@ -123,6 +141,7 @@ function Appointment() {
               >
                 <FaPen size={11} /> Edit
               </button>
+              </div>
             )}
           </div>
 
