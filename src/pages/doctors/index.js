@@ -27,6 +27,9 @@ export default function DoctorsPage() {
 
   const { featured, others } = splitDoctors(doctors);
 
+  const solo = doctors.length === 1 ? doctors[0] : null;
+  const lead = solo || featured;
+
   return (
     <>
       <Head>
@@ -35,12 +38,12 @@ export default function DoctorsPage() {
 
       <section className="border-b border-main-color/10 bg-white pb-12 pt-32">
         <div className="container mx-auto">
-          <p className="eyebrow mb-4">{t("doctors.eyebrow")}</p>
+          <p className="eyebrow mb-4">{t(solo ? "doctors.oneEyebrow" : "doctors.eyebrow")}</p>
           <h1 className="max-w-2xl text-4xl text-main-color md:text-5xl">
-            {t("doctors.titleA")}
-            <span className="serif-em">{t("doctors.titleB")}</span>
+            {t(solo ? "doctors.oneTitleA" : "doctors.titleA")}
+            <span className="serif-em">{t(solo ? "doctors.oneTitleB" : "doctors.titleB")}</span>
           </h1>
-          <p className="mt-5 max-w-xl leading-relaxed text-main-color/80">{t("doctors.intro")}</p>
+          {!solo && <p className="mt-5 max-w-xl leading-relaxed text-main-color/80">{t("doctors.intro")}</p>}
         </div>
       </section>
 
@@ -53,16 +56,16 @@ export default function DoctorsPage() {
           )}
           {status === "ready" && doctors.length > 0 && (
             <>
-              {featured && (
-                <div className="mb-12">
-                  <FeaturedDoctor doctor={featured} tone="dark" showDays clampBio={false} />
+              {lead && (
+                <div className={solo ? "" : "mb-12"}>
+                  <FeaturedDoctor doctor={lead} founder={!!featured} clampBio={false} />
                 </div>
               )}
-              {featured && others.length > 0 && (
+              {!solo && featured && others.length > 0 && (
                 <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-main-color/75">{t("doctors.restOfTeam")}</p>
               )}
               <div className="flex flex-wrap justify-center gap-6">
-              {others.map((doctor) => (
+              {(solo ? [] : others).map((doctor) => (
                 <div key={doctor.id} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
                   <DoctorPublicCard doctor={doctor} small={!!featured} />
                 </div>
