@@ -8,6 +8,7 @@ import { PHONE } from "../../data/clinic";
 import { useClinicSettings } from "../../utils/clinicSettings";
 import { useT } from "../../i18n";
 import ArrowIcon from "../../components/ArrowIcon";
+import PhoneChoice from "../../components/PhoneChoice";
 
 // One page per service, in every language.
 export async function getStaticPaths({ locales }) {
@@ -144,12 +145,12 @@ export default function ServicePage({ slug }) {
               >
                 {t("nav.bookAppointment")}
               </Link>
-              <a
-                href={`tel:${phone}`}
+              <PhoneChoice
+                phone={phone}
                 className="mt-4 flex items-center justify-center gap-2 text-white no-underline text-sm"
               >
                 <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
-              </a>
+              </PhoneChoice>
             </div>
 
             <div className="bg-white rounded-2xl p-7 shadow-sm">

@@ -71,6 +71,8 @@ const en = {
     viewAll: "View All Services",
   },
   doctors: {
+    meet: "Meet {name}",
+    orCall: "or call",
     oneEyebrow: "Your Dentist",
     oneTitleA: "Meet Your ",
     oneTitleB: "Dentist",
@@ -116,6 +118,8 @@ const en = {
     fromFacebook: "From our Facebook",
   },
   footer: {
+    address: "Address",
+    phone: "Phone",
     hours: "Opening hours",
     ctaTitle: "Your Best Smile Starts Here",
     ctaText: "Book your visit today and let us take care of you.",

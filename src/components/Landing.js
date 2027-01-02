@@ -7,6 +7,7 @@ import { PHONE } from "../data/clinic";
 import { useClinicSettings } from "../utils/clinicSettings";
 import ArrowIcon from "./ArrowIcon";
 import { E } from "./Editable";
+import PhoneChoice from "./PhoneChoice";
 
 const features = [
   { icon: FaTooth, key: "tech" },
@@ -45,12 +46,12 @@ function Landing() {
               {t("common.bookAppointment")}
               <ArrowIcon />
             </Link>
-            <a
-              href={`tel:${phone}`}
+            <PhoneChoice
+              phone={phone}
               className="inline-flex items-center gap-3 text-white no-underline border border-white/50 hover:bg-white/10 rounded-full px-6 py-3 text-sm transition-colors"
             >
               <FaPhoneAlt className="text-xs" /> <span className="ltr-text">{phone}</span>
-            </a>
+            </PhoneChoice>
           </div>
         </div>
       </section>

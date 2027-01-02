@@ -43,8 +43,8 @@ export default function Example() {
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
   const isHome = router.pathname === "/";
-  const dark = isHome && scrolled; // home page, after scrolling: dark bar
-  const light = !isHome; // inner pages: light bar, so it stands out from dark banners
+  // Light cream bar on inner pages, and on the home page once scrolled past the top.
+  const light = !isHome || scrolled;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -77,11 +77,9 @@ export default function Example() {
   return (
     <header
       className={`fixed top-0 w-full z-20 transition-colors duration-300 ${
-        dark
-          ? "bg-main-color text-white shadow-lg border-b border-primary-color/40"
-          : light
-            ? "bg-cream/90 text-main-color border-b border-primary-color/25 backdrop-blur-md"
-            : "bg-transparent text-white"
+        light
+          ? "bg-cream/90 text-main-color border-b border-primary-color/25 backdrop-blur-md"
+          : "bg-transparent text-white"
       }`}
     >
       <nav className="container mx-auto flex items-center justify-between" aria-label="Global">
@@ -89,7 +87,7 @@ export default function Example() {
           <Link
             href="/"
             className={`relative flex items-center no-underline transition-all duration-300 ${
-              light ? "py-3" : dark ? "py-3" : "py-3 sm:py-2 sm:ps-5"
+              light ? "py-3" : "py-3 sm:py-2 sm:ps-5"
             }`}
           >
             <span className="sr-only">{t("brand")}</span>
@@ -100,16 +98,14 @@ export default function Example() {
               className={
                 light
                   ? "relative h-8 xl:h-9 w-auto me-2.5 sm:me-3"
-                  : dark
-                    ? "relative h-8 xl:h-9 w-auto me-2.5 sm:me-3"
-                    : "relative h-9 w-auto me-2.5 sm:me-0 sm:absolute sm:start-0 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-45 sm:h-14 xl:h-20"
+                  : "relative h-9 w-auto me-2.5 sm:me-0 sm:absolute sm:start-0 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-45 sm:h-14 xl:h-20"
               }
             />
             <img
               src={light ? "/logo-dark-text.png" : "/logo-text.png"}
               alt={t("brand")}
               className={`relative z-10 w-auto transition-all duration-300 ${
-                light ? "h-7 sm:h-8 xl:h-9" : dark ? "h-7 sm:h-8 xl:h-9" : "h-7 sm:h-11 xl:h-12"
+                light ? "h-7 sm:h-8 xl:h-9" : "h-7 sm:h-11 xl:h-12"
               }`}
             />
           </Link>
@@ -126,7 +122,7 @@ export default function Example() {
 
         <div className="hidden lg:block">
           <div
-            className={`flex items-center transition-all duration-300 ${light ? "py-0" : dark ? "py-3" : "py-5"}`}
+            className={`flex items-center transition-all duration-300 ${light ? "py-0" : "py-5"}`}
           >
             <PopoverGroup className="hidden lg:flex lg:items-center lg:gap-x-5 xl:gap-x-9">
               <Popover className="relative">

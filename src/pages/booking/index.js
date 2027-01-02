@@ -22,6 +22,7 @@ import {
   inputClass,
   apiErrorText,
 } from "../../components/FormKit";
+import PhoneChoice from "../../components/PhoneChoice";
 
 const domain = `${API_URL}`;
 const createUrl = `${domain}/api/reservation/appointments/book/`;
@@ -345,9 +346,9 @@ export default function BookingPage() {
                 <h2 className="mb-3 text-3xl text-main-color">{t("booking.closedTitle")}</h2>
                 <p className="mx-auto mb-6 max-w-md text-main-color/80">{t("booking.closedText")}</p>
                 {clinic.clinic_phone && (
-                  <a href={`tel:${clinic.clinic_phone}`} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
+                  <PhoneChoice phone={clinic.clinic_phone} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
                     <span className="ltr-text">{clinic.clinic_phone}</span>
-                  </a>
+                  </PhoneChoice>
                 )}
               </div>
             ) : done ? (

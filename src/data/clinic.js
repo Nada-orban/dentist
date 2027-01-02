@@ -5,6 +5,8 @@ export const ADDRESS =
 export const ADDRESS_AR = "21 شارع المتحف، أمام المحروسة للسياحة، الدور الثاني، طنطا، مصر";
 export const MAPS_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
 
+export const FACEBOOK_URL = "https://www.facebook.com/LuxuryDentalClinic.01";
+
 // Google reviews shown on the home page. Each part stays hidden while it is empty.
 // url / writeUrl: the links from the clinic's Google Business Profile. rating / count: copy them from Google.
 export const GOOGLE_REVIEWS = {

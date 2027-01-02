@@ -12,6 +12,7 @@ import { TextField, TextAreaField, apiErrorText } from "../../components/FormKit
 import ArrowIcon from "../../components/ArrowIcon";
 import { EditClinicInfo } from "../../components/Editable";
 import { useT } from "../../i18n";
+import PhoneChoice from "../../components/PhoneChoice";
 
 const contactUrl = `${API_URL}/api/contact/`;
 
@@ -97,9 +98,9 @@ export default function ContactPage() {
         <div className="container mx-auto grid grid-cols-1 gap-10 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
             <InfoCard icon={FaPhoneAlt} title={t("contact.callUs")}>
-              <a href={`tel:${phone}`} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
+              <PhoneChoice phone={phone} className="font-display text-2xl text-main-color no-underline hover:text-primary-color">
                 <span className="ltr-text">{phone}</span>
-              </a>
+              </PhoneChoice>
             </InfoCard>
 
             <InfoCard icon={FaMapMarkerAlt} title={t("contact.visitUs")}>

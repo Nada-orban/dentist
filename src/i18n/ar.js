@@ -72,6 +72,8 @@ const ar = {
     viewAll: "عرض كل الخدمات",
   },
   doctors: {
+    meet: "تعرّف على {name}",
+    orCall: "أو اتصل على",
     oneEyebrow: "طبيبك",
     oneTitleA: "تعرّف على ",
     oneTitleB: "طبيبك",
@@ -119,6 +121,8 @@ const ar = {
     fromFacebook: "من صفحتنا على فيسبوك",
   },
   footer: {
+    address: "العنوان",
+    phone: "الهاتف",
     hours: "مواعيد العمل",
     ctaTitle: "أفضل ابتسامة تبدأ من هنا",
     ctaText: "احجز زيارتك اليوم ودعنا نعتني بك.",
