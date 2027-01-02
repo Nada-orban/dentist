@@ -31,7 +31,7 @@ function Doctors() {
 
   const { featured, others } = splitDoctors(doctors);
 
-  // One doctor in the clinic: show their profile alone, without the team heading.
+  // One doctor in the clinic: show their profile alone, under a one-doctor heading.
   const solo = doctors.length === 1 ? doctors[0] : null;
   const lead = solo || featured;
 
@@ -41,15 +41,15 @@ function Doctors() {
   return (
     <section className="bg-white py-20">
       <div className="container mx-auto">
-        {!solo && (
-          <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="eyebrow mb-3"><E k="doctors.eyebrow" /></p>
-              <h2 className="mb-0 text-4xl">
-                <E k="doctors.titleA" />
-                <span className="serif-em"><E k="doctors.titleB" /></span>
-              </h2>
-            </div>
+        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow mb-3"><E k={solo ? "doctors.oneEyebrow" : "doctors.eyebrow"} /></p>
+            <h2 className="mb-0 text-4xl">
+              <E k={solo ? "doctors.oneTitleA" : "doctors.titleA"} />
+              <span className="serif-em"><E k={solo ? "doctors.oneTitleB" : "doctors.titleB"} /></span>
+            </h2>
+          </div>
+          {!solo && (
             <Link
               href="/doctors"
               className="group inline-flex items-center gap-2 text-sm font-medium text-primary-color no-underline hover:text-dark-primary-color"
@@ -57,8 +57,8 @@ function Doctors() {
               {t("doctors.viewAll")}
               <ArrowIcon size={11} />
             </Link>
-          </div>
-        )}
+          )}
+        </div>
 
         {status === "loading" && (
           <p role="status" className="py-12 text-center text-main-color/75">{t("doctors.loading")}</p>
@@ -68,7 +68,7 @@ function Doctors() {
         )}
         {lead && (
           <div className={solo ? "" : "mb-10"}>
-            <FeaturedDoctor doctor={lead} founder={!!featured} eyebrow={solo ? <E k="doctors.oneEyebrow" /> : null} />
+            <FeaturedDoctor doctor={lead} founder={!!featured} />
           </div>
         )}
         {!solo && featured && others.length > 0 && (
