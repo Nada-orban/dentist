@@ -93,8 +93,8 @@ export default function ReviewSlider({ reviews }: { reviews: Review[] }) {
   const arrow = 'flex h-11 w-11 items-center justify-center rounded-full border border-solid border-[#eee8da] bg-white text-xl text-main-color hover:bg-gold-light'
 
   return (
-    <div className="py-4">
-      <div className="grid overflow-hidden pb-16 pt-14">
+    <div className="pb-4">
+      <div className="grid overflow-hidden pb-16 pt-9">
         {reviews.map((r, i) => {
           const place = ((i - index + back + count) % count) - back
           return <ReviewCard key={r.name} review={r} place={place} onPick={place !== 0 && Math.abs(place) <= 2 ? () => go(place) : undefined} />
